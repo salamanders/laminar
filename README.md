@@ -1,0 +1,105 @@
+# Garden hose laminar jet
+
+A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end** (11½ TPI, not pipe thread or BSP). The boltless, two-piece screw-together housing is 200 mm long with 87.6 mm fluted grip collars and an 8 mm exit, using matched smooth S-curves at both ends to expand, condition, and re-accelerate the flow into a clear, steady arc.
+
+![Cutaway from female hose socket at left to 8 mm outlet at right](cutaway.png)
+
+**Water moves left to right.** The 18 mm inlet expands smoothly along a compact 36 mm C2 S-curve hull into a 64 mm chamber. The orange curved annular distributor splits and guides the flow across the full cross-section, the green aquarium foam evens out remaining wakes, and the packed cocktail straws suppress sideways motion. After the retaining grid, the water has 12 mm to settle before a 62 mm quintic S-curve contraction to the 8 mm lip. The two shell halves thread directly together onto a 45° positive stop cone, and two black seals—a hose washer and a radial piston O-ring on the nozzle spigot—handle all sealing with zero metal fasteners.
+
+> **Use a low-head water source, not a pressurized tap.** The printed thread is a mechanical interface, not a pressure rating. Start with an open bucket feeding a short garden hose by gravity. A partly closed faucet limits flow but does **not** limit static pressure if the foam or outlet blocks. Never cap the outlet, test with compressed air, or leave it unattended. Drain before opening. Not for drinking water.
+
+[See the internal flow simulation](simulation/README.md) ([PNG](simulation/flow.png) · [SVG](simulation/flow.svg)) for the computed speed field, passage flow splits, flow sweep, and modeling limitations.
+
+## Print the fit test first
+
+Print [fit_test.stl](prints/fit_test.stl) and push in a flat rubber garden-hose washer (about 25 mm OD × 16 mm ID × 3 mm thick). With the water off, thread it onto your hose by hand. It should turn several times and compress the washer before the hose shoulder hits the plastic. Check for a contact mark on the washer. Don't wrench it on or rely on tape to seal parallel threads.
+
+If it binds, first confirm the thread standard and remove stray filament. Then increase `hose_clearance` in [laminar.scad](laminar.scad) by 0.1 mm at a time (or decrease if loose)—that's a **diametral** allowance. If the hose bottoms before reaching the washer, reduce `seat_depth` to match the measured reach and retest. Regenerate **both** `fit_test.stl` and `base.stl` with the final values; never scale the STLs.
+
+## Parts for one jet
+
+![Exploded assembly of the four printed parts and four store-bought items in assembly order](exploded.png)
+
+| Print | Bed orientation (as supplied) | Size / Filament* | Function |
+| --- | --- | --- | --- |
+| [fit_test.stl](prints/fit_test.stl) | Base down, threads up | 38 × 15.6 mm / 9.1 cm³ | Print first to dial in hose thread fit |
+| [base.stl](prints/base.stl) | Joint mouth down, socket up | 87.6 × 151.8 mm / 146.8 cm³ | Hose inlet, 36 mm S-curve hull, smooth O-ring bore, female shell threads |
+| [annular.stl](prints/annular.stl) | Wide ribbed face down, noses up | 63.4 × 43.0 mm / 10.2 cm³ | Matched 36 mm S-curve annular flow distributor |
+| [sleeve.stl](prints/sleeve.stl) | Grid down | 63.4 × 46.2 mm / 16.7 cm³ | 60 mm cartridge for **45 mm** cocktail-straw pieces |
+| [nozzle.stl](prints/nozzle.stl) | Spigot down, tip up | 87.6 × 75.6 mm / 87.3 cm³ | Male shell threads, radial O-ring groove, 62 mm quintic nozzle to 8 mm lip |
+
+*\*PrusaSlicer 2.9.4 estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports.*
+
+Also gather (zero bolts or nuts required):
+
+- One standard flat rubber garden-hose washer (~25 mm OD × 16 mm ID × 3 mm thick) and one soft **66 mm ID × 3 mm cross-section** metric O-ring (72 mm OD; sits in the 67.6 mm spigot groove inside the 72.4 mm smooth female bore for 20% nominal radial squeeze).
+- One **64 mm diameter × 20 mm** disk of clean, freely draining open-cell aquarium filter foam (~20–30 PPI). No soap, abrasive pads, or loose fibres. It compresses to 19 mm when assembled.
+- Straight, single-bore plastic cocktail straws, preferably **3–4 mm OD**—roughly 180–190 cut 45 mm pieces at 4 mm OD, or 300–320 pieces at 3 mm OD, plus spares. Avoid paper, solid stirrers, and corrugated bends. Confirm no straw end slips through the printed 2 mm grid.
+
+## Curved annular distributor
+
+![Annular insert standalone on the left and seated inside the S-curve hull on the right](annular.png)
+
+The outer hull ([base.stl](prints/base.stl)), central dome, and two curved vanes all share the same **36 mm C2 cubic-ramped S-curve** (zero slope and curvature at both ends, maximum 36.1° print overhang—12 mm more compact than a gentler taper while preserving downstream uniformity). Every upstream edge is rounded—a 2:1 elliptical nosecone on the hub, 2.2:1 elliptical leading edges on both vanes, and elliptical tops on all four 3/4-height radial spokes (31.3 mm tall, 1.0 mm thick, hugging the S-curve hull with 0.22 mm radial clearance). The outer seating ring tucks completely behind the 60 mm bore on a 2 mm 45° bevel, leaving a flush outer water wall with zero inward step.
+
+Because turbulent garden-hose flow moves faster near the pipe center, the inlet vanes sit slightly inward (`3.15` and `6.10 mm`, giving 1.88 / 2.00 / 2.43 mm radial gaps) so the fast core distributes cleanly without stalling Passage 1:
+
+| Passage | Inlet radii (mm) | Foam-side radii (mm) | Exit area share → CFD flow split (6 L/min) |
+| --- | ---: | ---: | ---: |
+| Inner | 0.80–2.68 | 3.60–10.15 | 10.4% → 11.5% |
+| Middle | 3.63–5.63 | 11.25–19.20 | 29.5% → 31.1% |
+| Outer | 6.58–9.00 | 20.30–30.00 | 60.2% → 57.5% |
+
+## Printing and assembly
+
+### FDM starting point
+
+| PrusaSlicer setting | Recommended starting value |
+| --- | --- |
+| Material | Dry PETG |
+| Nozzle diameter | 0.4 mm |
+| Layer height | 0.16 mm (0.20 mm first layer) |
+| Extrusion width | 0.45 mm nominal, Arachne variable widths |
+| Perimeters | 5 |
+| Solid layers | 6 top, 6 bottom |
+| Infill | 25% gyroid |
+| Supports | **None** |
+| Seam position | Aligned, not random |
+| Elephant's foot compensation | 0.15–0.20 mm if calibrated for your printer |
+
+Prioritize consistent, watertight extrusion over speed. Print both housing halves joint-down as supplied. The coarse threads (4 mm pitch) and flared O-ring groove use 45° slopes so the joint prints without supports. Allow enough cooling time for the small final layers of the nozzle tip and hub dome.
+
+Trim any elephant's foot from the inserts and clear stray strings from the housing threads and smooth seal bore. Test-thread `nozzle.stl` into `base.stl` dry before inserting the O-ring. If the threads bind, increase `shell_clearance` in [laminar.scad](laminar.scad) by 0.1 mm and reprint `base.stl`. Handle `annular.stl` by its outer rim or ribs, not the thin inlet noses.
+
+For the jet itself, the last few millimetres of the nozzle bore and the exit edge matter most. Remove any Z-seam blobs or strings. If needed, lightly wet-lap the **flat end face** on fine paper over glass—keep the rim square and crisp without rounding or countersinking the bore—then rinse thoroughly.
+
+### Pack and assemble
+
+1. Set [sleeve.stl](prints/sleeve.stl) **grid down** on a flat table and fill it with square-cut 45 mm cocktail straws. Check both ends are open, tap the bundle level, and fill large edge gaps without crushing the straws (no glue). Straws should sit flush with the open rim.
+2. Place the rinsed foam disk on the open end of the straws, then place [annular.stl](prints/annular.stl) **wide ribbed face against the foam, narrow rounded noses pointing up**.
+3. Slide the inverted [base.stl](prints/base.stl) down over the stack, hold the retaining grid in place, and flip the assembly upright. The annular ring seats on the 45° bevel and the **retaining grid now faces the nozzle**, resting just behind the smooth O-ring seal bore.
+4. Roll the **66 × 3 mm O-ring** into the spigot groove on [nozzle.stl](prints/nozzle.stl), wet it with clean water (or a dab of food-grade silicone grease), and wipe the smooth female seal bore in [base.stl](prints/base.stl) clean.
+5. Thread [nozzle.stl](prints/nozzle.stl) smoothly into [base.stl](prints/base.stl) by hand using the fluted collars until the 45° stop cone seats firmly (the 16 grip flutes align when seated, compressing the foam by ~1 mm without crushing the straws). Never force cross-threaded plastic. Seat the hose washer, thread onto the hose by hand, and support the housing independently of the hose.
+
+## First water test
+
+- Outdoors, start with an open reservoir whose water surface sits ~0.5 m above the nozzle. Point the tip straight up to purge trapped air; tilt and gently tap the housing until bubbles stop, then lower into an arc. Stop immediately if you see leaking, bulging, cracking, or falling flow.
+- Measure flow by timing 1 litre into a jug (**15 s = 4 L/min; 10 s = 6 L/min**). At 6 L/min, mean speed at the 8 mm lip is **1.99 m/s** (`Re ≈ 15,850`, ideal equal-height 45° range ~40 cm).
+- Photograph against a dark background alongside a ruler while holding angle and measured flow constant. A one-sided spray points to an exit-lip nick or seam blob; intermittent white streaks point to trapped air.
+- Rinse and dry the foam and straw bundle after use.
+
+## Editing and verification
+
+Open [laminar.scad](laminar.scad) with BOSL2 installed. `PART="section"`, `"assembly"`, and `"exploded"` are inspection views; choose any of `fit_test`, `base`, `annular`, `sleeve`, or `nozzle`, render (F6), and export STL. `shell_clearance` adjusts the main housing threads on `base.stl`; `expand_h` adjusts the S-curve expansion length on `base.stl` and `annular.stl` together; `cut_len` adjusts the base and sleeve; `foam_thick` adjusts the base; `grid_open` changes the sleeve; `exit_id` changes the nozzle.
+
+### Mesh check after any CAD edit
+
+After re-exporting STLs, always verify **zero mesh errors** so slicers don't show auto-repair warnings (watch especially for coincident cylindrical or planar surfaces in `union()` calls, which create zero-area degenerate facets):
+
+```sh
+for f in prints/*.stl; do prusa-slicer --info "$f"; done
+```
+
+Every part must report `manifold = yes`, `number_of_parts = 1`, and **no** repair fields (`degenerate_facets`, `facets_removed`, `edges_fixed`, `facets_reversed`, `backwards_edges`), plus zero open/non-manifold edges or vertices, zero zero-area triangles, and zero self-intersections.
+
+All five supplied STLs rendered in OpenSCAD 2025.02.26 (BOSL2 2.0.716, Manifold backend) with `--hardwarnings` and zero warnings, passed PrusaSlicer 2.9.4 `--info` with zero repairs and zero supports, passed topological and Blender BVH self-intersection checks with zero errors, and passed zero-interference CAD fit checks across the threaded housing joint (`shell_clearance = 0.30` and `0.50 mm`), `sleeve.stl`, and `annular.stl` (`insert_gap = 0.2, 0.3, and 0.6 mm`). These are digital geometry checks, not physical fit, pressure, or jet-coherence tests.
