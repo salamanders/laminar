@@ -155,3 +155,8 @@ cython_debug/
 
 # OpenSCAD backups
 *.scad.bak
+
+# OpenFOAM scratch case directories
+simulation/_runs/
+processor*/
+postProcessing/

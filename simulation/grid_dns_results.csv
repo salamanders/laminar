@@ -1,0 +1,7 @@
+case,domain,cells,settle_h_mm,cv90_4mm_pct,wall_bypass_ratio_4mm,tu_axial_4mm_pct,cv90_contraction_in_pct,tu_axial_contraction_in_pct,tu_radial_contraction_in_pct,exit_mean_m_s,exit_cv90_pct,exit_tu_axial_pct,exit_tu_radial_pct,peak_shed_Hz,dp_postgrid_Pa
+G0_baseline_49pct_open_wallgap,2D_axisym_wedge_full_nozzle,17525,12.0,56.33,2.048,6.044,31.17,6.448,7.001,1.9973,16.231,0.031,0.03,5.0,2236.0
+G1_wall_gap_blocker_49pct,2D_axisym_wedge_full_nozzle,17484,12.0,52.31,0.637,11.349,31.13,10.632,13.686,1.9933,15.481,0.0528,0.0534,5.0,2232.2
+G2_open63pct_grid_plus_blocker,2D_axisym_wedge_full_nozzle,16372,12.0,42.3,0.145,6.484,28.71,8.46,11.419,1.9844,9.556,0.3581,0.2341,5.0,2130.8
+G3_settle20mm_plus_blocker,2D_axisym_wedge_full_nozzle,18130,20.0,57.2,0.859,7.987,18.94,6.751,7.554,1.9895,4.845,0.0264,0.0161,0.0,2109.4
+G0_3D_crossed_49pct,3D_crossed_grid_49.2pct_open,51068,12.0,114.96,1.0,1.661,65.38,4.019,3.671,0.0354,40.657,5.6048,0.0,0.0,0.0
+G2_3D_crossed_63pct,3D_crossed_grid_62.9pct_open,51511,12.0,96.98,1.0,0.961,55.41,3.548,1.754,0.0354,31.963,8.3908,0.0,0.0,0.0

@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1720" viewBox="0 0 2400 1720">
+<title>Garden hose laminar jet — Multi-fidelity CFD &amp; Gyroid/Grid/Lip DNS Studies</title>
+<style>text{font-family:'Avenir Next','Segoe UI',Helvetica,Arial,sans-serif}</style>
+<rect width="2400" height="1720" fill="#eef3f7"/>
+<rect width="2400" height="215" fill="#09192b"/>
+<text x="72.0" y="66.0" text-anchor="start" fill="#65e3d5" font-weight="650" font-size="23">GARDEN HOSE LAMINAR JET   /   EXTENDED 3D, DNS &amp; SHARP-VOF PHYSICS CAMPAIGN</text>
+<text x="72.0" y="136.0" text-anchor="start" fill="#edf6fa" font-weight="700" font-size="54">Where simulation changes CAD — and where baseline already wins</text>
+<text x="72.0" y="182.0" text-anchor="start" fill="#adc5d8" font-weight="500" font-size="23">OpenFOAM v1912 (pimpleFoam DNS · simpleFoam 3D Gyroid/Hose · interIsoFoam VOF) + 7.2 µm BL-graded Swirl FEM</text>
+<rect x="60" y="250" width="1110" height="675" rx="16" fill="#ffffff" stroke="#d3dfe7" stroke-width="2"/>
+<text x="96.0" y="302.0" text-anchor="start" fill="#14293a" font-weight="700" font-size="31">1. Straw Wall-Gap &amp; Retaining-Grid Micro-Wake DNS</text>
+<text x="96.0" y="338.0" text-anchor="start" fill="#496074" font-weight="500" font-size="21">Time-averaged speed entering contraction (x = settle_h) &amp; 3D crossed-grid unsteadiness</text>
+<path d="M160.0 810.0 L680.0 810.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="146.0" y="817.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">0</text>
+<path d="M160.0 712.5 L680.0 712.5" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="146.0" y="719.5" text-anchor="end" fill="#496074" font-weight="500" font-size="19">20</text>
+<path d="M160.0 615.0 L680.0 615.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="146.0" y="622.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">40</text>
+<path d="M160.0 517.5 L680.0 517.5" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="146.0" y="524.5" text-anchor="end" fill="#496074" font-weight="500" font-size="19">60</text>
+<path d="M160.0 420.0 L680.0 420.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="146.0" y="427.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">80</text>
+<text x="160.0" y="842.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">0%</text>
+<text x="264.0" y="842.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">20%</text>
+<text x="368.0" y="842.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">40%</text>
+<text x="472.0" y="842.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">60%</text>
+<text x="576.0" y="842.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">80%</text>
+<text x="680.0" y="842.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">100%</text>
+<text x="420.0" y="880.0" text-anchor="middle" fill="#496074" font-weight="600" font-size="20">Radius r / 30 mm entering contraction</text>
+<text x="100.0" y="404.0" text-anchor="start" fill="#496074" font-weight="600" font-size="19">Axial speed (mm/s)</text>
+<path d="M160.0 637.6 L680.0 637.6" fill="none" stroke="#8ea4b5" stroke-width="1.8" stroke-dasharray="7,5"/>
+<polyline points="169.3,669.4 187.9,617.4 206.4,576.9 225.0,653.2 243.6,706.1 262.1,703.1 280.7,653.5 299.3,571.0 317.9,581.4 336.4,584.0 355.0,558.0 373.6,642.1 392.1,696.2 410.7,688.7 429.3,665.7 447.9,643.2 466.4,625.1 485.0,565.6 503.6,563.4 522.1,598.4 540.7,594.7 559.3,661.5 577.9,716.6 596.4,710.8 615.0,638.3 633.6,550.9 652.1,600.4 670.7,750.8" fill="none" stroke="#e03e52" stroke-width="4.2" stroke-linejoin="round"/>
+<polyline points="169.3,683.7 187.9,607.1 206.4,558.6 225.0,637.8 243.6,701.8 262.1,701.3 280.7,662.3 299.3,566.0 317.9,557.9 336.4,568.4 355.0,524.8 373.6,619.8 392.1,698.9 410.7,690.2 429.3,668.6 447.9,635.8 466.4,615.8 485.0,563.9 503.6,503.7 522.1,559.4 540.7,574.0 559.3,573.8 577.9,643.9 596.4,681.7 615.0,663.7 633.6,684.0 652.1,717.1 670.7,776.3" fill="none" stroke="#d4631e" stroke-width="3.8" stroke-dasharray="8,5" stroke-linejoin="round"/>
+<polyline points="169.3,619.0 187.9,602.5 206.4,569.8 225.0,629.6 243.6,683.3 262.1,682.8 280.7,663.6 299.3,596.9 317.9,582.8 336.4,583.7 355.0,536.8 373.6,599.6 392.1,636.0 410.7,624.4 429.3,670.5 447.9,671.3 466.4,671.9 485.0,668.9 503.6,572.7 522.1,560.2 540.7,612.5 559.3,567.2 577.9,556.2 596.4,645.3 615.0,701.9 633.6,715.5 652.1,696.1 670.7,703.1" fill="none" stroke="#008c84" stroke-width="4.8" stroke-linejoin="round"/>
+<polyline points="169.3,630.9 187.9,619.9 206.4,613.6 225.0,622.9 243.6,624.5 262.1,615.5 280.7,610.0 299.3,614.7 317.9,620.8 336.4,610.6 355.0,587.0 373.6,586.8 392.1,620.3 410.7,654.6 429.3,662.2 447.9,655.5 466.4,626.7 485.0,568.7 503.6,547.9 522.1,578.8 540.7,621.2 559.3,642.5 577.9,649.8 596.4,655.6 615.0,657.7 633.6,657.1 652.1,670.7 670.7,751.6" fill="none" stroke="#7b4bb7" stroke-width="3.4" stroke-dasharray="4,4" stroke-linejoin="round"/>
+<text x="760.0" y="412.0" text-anchor="start" fill="#14293a" font-weight="650" font-size="21">3D Crossed-Grid Unsteadiness Tu(x)</text>
+<line x1="760" y1="434" x2="786" y2="434" stroke="#e03e52" stroke-width="4.2"/>
+<text x="793.0" y="440.0" text-anchor="start" fill="#e03e52" font-weight="700" font-size="16">49% open</text>
+<line x1="905" y1="434" x2="931" y2="434" stroke="#008c84" stroke-width="4.2"/>
+<text x="938.0" y="440.0" text-anchor="start" fill="#008c84" font-weight="700" font-size="16">63% open (2.3/0.6)</text>
+<path d="M760.0 665.0 L1120.0 665.0" fill="none" stroke="#dce6ed" stroke-width="1.3"/>
+<text x="750.0" y="671.0" text-anchor="end" fill="#496074" font-weight="500" font-size="18">0%</text>
+<path d="M760.0 593.3 L1120.0 593.3" fill="none" stroke="#dce6ed" stroke-width="1.3"/>
+<text x="750.0" y="599.3" text-anchor="end" fill="#496074" font-weight="500" font-size="18">2%</text>
+<path d="M760.0 521.7 L1120.0 521.7" fill="none" stroke="#dce6ed" stroke-width="1.3"/>
+<text x="750.0" y="527.7" text-anchor="end" fill="#496074" font-weight="500" font-size="18">4%</text>
+<path d="M760.0 450.0 L1120.0 450.0" fill="none" stroke="#dce6ed" stroke-width="1.3"/>
+<text x="750.0" y="456.0" text-anchor="end" fill="#496074" font-weight="500" font-size="18">6%</text>
+<text x="781.2" y="693.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="18">3</text>
+<text x="844.7" y="693.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="18">6</text>
+<text x="908.2" y="693.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="18">9</text>
+<text x="971.8" y="693.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="18">12</text>
+<text x="1035.3" y="693.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="18">15</text>
+<text x="1098.8" y="693.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="18">18</text>
+<text x="940.0" y="723.0" text-anchor="middle" fill="#496074" font-weight="600" font-size="19">Settling distance x (mm)</text>
+<path d="M971.8 665.0 L971.8 450.0" fill="none" stroke="#7c93a5" stroke-width="1.6" stroke-dasharray="5,4"/>
+<text x="977.8" y="468.0" text-anchor="start" fill="#496074" font-weight="600" font-size="16">12 mm base</text>
+<polyline points="781.2,605.5 844.7,573.1 908.2,487.7 971.8,521.0 1098.8,533.4" fill="none" stroke="#e03e52" stroke-width="4.2" stroke-linejoin="round"/>
+<polyline points="781.2,630.6 844.7,605.0 908.2,532.5 971.8,537.9 1098.8,602.2" fill="none" stroke="#008c84" stroke-width="4.2" stroke-linejoin="round"/>
+<line x1="735" y1="751" x2="768" y2="751" stroke="#e03e52" stroke-width="4.2"/>
+<text x="778.0" y="758.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">G0 Baseline (49% grid + 1.8 mm wall gap)</text>
+<line x1="735" y1="783" x2="768" y2="783" stroke="#d4631e" stroke-width="3.8" stroke-dasharray="8,5"/>
+<text x="778.0" y="790.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">G1 + Outer sleeve wall-gap blocker</text>
+<line x1="735" y1="815" x2="768" y2="815" stroke="#008c84" stroke-width="4.8"/>
+<text x="778.0" y="822.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">G2 63%-open grid (2.3/0.6 mm) + blocker</text>
+<line x1="735" y1="847" x2="768" y2="847" stroke="#7b4bb7" stroke-width="3.4" stroke-dasharray="4,4"/>
+<text x="778.0" y="854.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">G3 20 mm settle + blocker</text>
+<rect x="1230" y="250" width="1110" height="675" rx="16" fill="#ffffff" stroke="#d3dfe7" stroke-width="2"/>
+<text x="1266.0" y="302.0" text-anchor="start" fill="#14293a" font-weight="700" font-size="31">2. 3D Curved Hose &amp; Pore-Resolved Gyroid TPMS (H0–H4)</text>
+<text x="1266.0" y="338.0" text-anchor="start" fill="#496074" font-weight="500" font-size="21">Non-uniformity &amp; quadrant skew entering straws (x = −46.6 mm) vs. head loss Δp</text>
+<path d="M1325.0 795.0 L2280.0 795.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1313.0" y="801.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">0%</text>
+<path d="M1325.0 706.2 L2280.0 706.2" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1313.0" y="712.2" text-anchor="end" fill="#496074" font-weight="500" font-size="19">6%</text>
+<path d="M1325.0 617.5 L2280.0 617.5" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1313.0" y="623.5" text-anchor="end" fill="#496074" font-weight="500" font-size="19">12%</text>
+<path d="M1325.0 528.8 L2280.0 528.8" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1313.0" y="534.8" text-anchor="end" fill="#496074" font-weight="500" font-size="19">18%</text>
+<path d="M1325.0 440.0 L2280.0 440.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1313.0" y="446.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">24%</text>
+<rect x="1360.5" y="712.0" width="38" height="83.0" rx="4" fill="#008c84"/>
+<text x="1379.5" y="704.0" text-anchor="middle" fill="#008c84" font-weight="700" font-size="16">5.6</text>
+<rect x="1402.5" y="709.4" width="38" height="85.6" rx="4" fill="#d4631e"/>
+<text x="1421.5" y="701.4" text-anchor="middle" fill="#d4631e" font-weight="700" font-size="16">5.8</text>
+<rect x="1444.5" y="716.8" width="38" height="78.2" rx="4" fill="#7b4bb7"/>
+<text x="1463.5" y="708.8" text-anchor="middle" fill="#7b4bb7" font-weight="700" font-size="16">5.3</text>
+<text x="1420.5" y="823.0" text-anchor="middle" fill="#14293a" font-weight="700" font-size="18">H0 Straight</text>
+<text x="1420.5" y="845.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="17">+ 19 mm Foam</text>
+<text x="1420.5" y="871.0" text-anchor="middle" fill="#14293a" font-weight="650" font-size="17">Δp 2187 Pa</text>
+<text x="1420.5" y="893.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="16">Stag 0.8%</text>
+<rect x="1551.5" y="685.5" width="38" height="109.5" rx="4" fill="#008c84"/>
+<text x="1570.5" y="677.5" text-anchor="middle" fill="#008c84" font-weight="700" font-size="16">7.4</text>
+<rect x="1593.5" y="583.6" width="38" height="211.4" rx="4" fill="#d4631e"/>
+<text x="1612.5" y="575.6" text-anchor="middle" fill="#d4631e" font-weight="700" font-size="16">14.3</text>
+<rect x="1635.5" y="557.0" width="38" height="238.0" rx="4" fill="#7b4bb7"/>
+<text x="1654.5" y="549.0" text-anchor="middle" fill="#7b4bb7" font-weight="700" font-size="16">16.1</text>
+<text x="1611.5" y="823.0" text-anchor="middle" fill="#14293a" font-weight="700" font-size="18">H1 90° Hose</text>
+<text x="1611.5" y="845.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="17">+ 19 mm Foam</text>
+<text x="1611.5" y="871.0" text-anchor="middle" fill="#14293a" font-weight="650" font-size="17">Δp 2206 Pa</text>
+<text x="1611.5" y="893.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="16">Stag 3.1%</text>
+<rect x="1742.5" y="440.0" width="38" height="355.0" rx="4" fill="#008c84"/>
+<path d="M1740.5 468.0 L1782.5 456.0" fill="none" stroke="#ffffff" stroke-width="3.4"/>
+<text x="1761.5" y="430.0" text-anchor="middle" fill="#008c84" font-weight="700" font-size="15.5">68%↑</text>
+<rect x="1784.5" y="440.0" width="38" height="355.0" rx="4" fill="#d4631e"/>
+<path d="M1782.5 468.0 L1824.5 456.0" fill="none" stroke="#ffffff" stroke-width="3.4"/>
+<text x="1803.5" y="430.0" text-anchor="middle" fill="#d4631e" font-weight="700" font-size="15.5">78%↑</text>
+<rect x="1826.5" y="440.0" width="38" height="355.0" rx="4" fill="#7b4bb7"/>
+<path d="M1824.5 468.0 L1866.5 456.0" fill="none" stroke="#ffffff" stroke-width="3.4"/>
+<text x="1845.5" y="430.0" text-anchor="middle" fill="#7b4bb7" font-weight="700" font-size="15.5">230%↑</text>
+<text x="1802.5" y="823.0" text-anchor="middle" fill="#14293a" font-weight="700" font-size="18">H2 90° Hose</text>
+<text x="1802.5" y="845.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="17">No Foam</text>
+<text x="1802.5" y="871.0" text-anchor="middle" fill="#14293a" font-weight="650" font-size="17">Δp 2186 Pa</text>
+<text x="1802.5" y="893.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="16">Stag 2.1%</text>
+<rect x="1933.5" y="745.0" width="38" height="50.0" rx="4" fill="#008c84"/>
+<text x="1952.5" y="737.0" text-anchor="middle" fill="#008c84" font-weight="700" font-size="16">3.4</text>
+<rect x="1975.5" y="783.5" width="38" height="11.5" rx="4" fill="#d4631e"/>
+<text x="1994.5" y="775.5" text-anchor="middle" fill="#d4631e" font-weight="700" font-size="16">0.8</text>
+<rect x="2017.5" y="738.6" width="38" height="56.4" rx="4" fill="#7b4bb7"/>
+<text x="2036.5" y="730.6" text-anchor="middle" fill="#7b4bb7" font-weight="700" font-size="16">3.8</text>
+<text x="1993.5" y="823.0" text-anchor="middle" fill="#14293a" font-weight="700" font-size="18">H3 Cone Gyroid</text>
+<text x="1993.5" y="845.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="17">+ 10 mm Foam</text>
+<text x="1993.5" y="871.0" text-anchor="middle" fill="#e03e52" font-weight="650" font-size="17">Δp 2910 Pa</text>
+<text x="1993.5" y="893.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="16">Stag 0.8%</text>
+<rect x="2124.5" y="714.1" width="38" height="80.9" rx="4" fill="#008c84"/>
+<text x="2143.5" y="706.1" text-anchor="middle" fill="#008c84" font-weight="700" font-size="16">5.5</text>
+<rect x="2166.5" y="671.0" width="38" height="124.0" rx="4" fill="#d4631e"/>
+<text x="2185.5" y="663.0" text-anchor="middle" fill="#d4631e" font-weight="700" font-size="16">8.4</text>
+<rect x="2208.5" y="632.9" width="38" height="162.1" rx="4" fill="#7b4bb7"/>
+<text x="2227.5" y="624.9" text-anchor="middle" fill="#7b4bb7" font-weight="700" font-size="16">11.0</text>
+<text x="2184.5" y="823.0" text-anchor="middle" fill="#14293a" font-weight="700" font-size="18">H4 Post-Vane</text>
+<text x="2184.5" y="845.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="17">Gyroid + 10 Foam</text>
+<text x="2184.5" y="871.0" text-anchor="middle" fill="#14293a" font-weight="650" font-size="17">Δp 2212 Pa</text>
+<text x="2184.5" y="893.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="16">Stag 2.0%</text>
+<rect x="1340" y="368" width="22" height="16" rx="3" fill="#008c84"/>
+<text x="1370.0" y="382.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">Straw-inlet Spatial CV (%)</text>
+<rect x="1655" y="368" width="22" height="16" rx="3" fill="#d4631e"/>
+<text x="1685.0" y="382.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">90°-Hose Quadrant Skew (%)</text>
+<rect x="1970" y="368" width="22" height="16" rx="3" fill="#7b4bb7"/>
+<text x="2000.0" y="382.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">Transverse / Helical Cross-flow (%)</text>
+<rect x="60" y="975" width="1110" height="675" rx="16" fill="#ffffff" stroke="#d3dfe7" stroke-width="2"/>
+<text x="96.0" y="1027.0" text-anchor="start" fill="#14293a" font-weight="700" font-size="31">3. Sharp-VOF Exit Lip Wetting &amp; Boundary-Layer Relaxation</text>
+<text x="96.0" y="1063.0" text-anchor="start" fill="#496074" font-weight="500" font-size="21">OpenFOAM interIsoFoam (~28 µm lip mesh): surface speed relaxation u_surf / u_axis &amp; rim creep</text>
+<path d="M160.0 1535.0 L690.0 1535.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="148.0" y="1541.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">0.35</text>
+<path d="M160.0 1437.5 L690.0 1437.5" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="148.0" y="1443.5" text-anchor="end" fill="#496074" font-weight="500" font-size="19">0.50</text>
+<path d="M160.0 1340.0 L690.0 1340.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="148.0" y="1346.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">0.65</text>
+<path d="M160.0 1242.5 L690.0 1242.5" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="148.0" y="1248.5" text-anchor="end" fill="#496074" font-weight="500" font-size="19">0.80</text>
+<path d="M160.0 1145.0 L690.0 1145.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="148.0" y="1151.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">0.95</text>
+<text x="160.0" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">0</text>
+<text x="270.4" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">10</text>
+<text x="380.8" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">20</text>
+<text x="491.2" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">30</text>
+<text x="601.7" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">40</text>
+<text x="690.0" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">48</text>
+<text x="425.0" y="1605.0" text-anchor="middle" fill="#496074" font-weight="600" font-size="20">Distance downstream of nozzle exit lip (mm)</text>
+<text x="95.0" y="1129.0" text-anchor="start" fill="#496074" font-weight="600" font-size="19">u_surface / u_centerline</text>
+<path d="M160.0 1242.5 L690.0 1242.5" fill="none" stroke="#8ea4b5" stroke-width="1.8" stroke-dasharray="6,5"/>
+<text x="174.0" y="1232.5" text-anchor="start" fill="#496074" font-weight="600" font-size="17">80% surface-speed recovery (L80)</text>
+<polyline points="164.4,1535.0 175.4,1472.6 186.3,1415.4 197.3,1399.5 208.2,1385.4 219.2,1372.7 230.1,1361.1 241.1,1357.1 252.0,1346.0 263.0,1339.1 273.9,1329.7 284.9,1323.9 295.8,1318.3 306.8,1313.1 317.7,1308.1 328.7,1303.3 339.6,1298.8 350.6,1294.4 361.5,1290.2 372.5,1286.3 383.4,1284.2 394.4,1280.6 405.3,1277.0 416.3,1275.2 427.2,1271.7 438.2,1270.0 449.1,1266.6 460.1,1265.0 471.0,1263.4 482.0,1260.2 492.9,1258.7 503.9,1257.2 514.8,1255.8 525.8,1252.9 536.7,1251.5 547.7,1250.2 558.6,1248.8 569.6,1247.4 580.5,1246.1 591.5,1244.8 602.4,1243.5 613.4,1242.2 624.3,1240.9 635.3,1239.7 646.2,1238.6 657.2,1237.4 668.1,1236.1 679.1,1234.7 690.0,1233.5" fill="none" stroke="#e03e52" stroke-width="4.4" stroke-linejoin="round"/>
+<polyline points="164.4,1535.0 175.4,1461.6 186.3,1401.0 197.3,1385.7 208.2,1372.1 219.2,1359.8 230.1,1348.6 241.1,1341.7 252.0,1332.0 263.0,1326.0 273.9,1320.0 284.9,1314.3 295.8,1308.8 306.8,1303.7 317.7,1298.8 328.7,1294.1 339.6,1289.6 350.6,1285.4 361.5,1281.3 372.5,1277.5 383.4,1275.5 394.4,1271.9 405.3,1268.3 416.3,1266.6 427.2,1263.2 438.2,1261.6 449.1,1258.4 460.1,1256.8 471.0,1255.3 482.0,1252.3 492.9,1250.8 503.9,1249.4 514.8,1248.0 525.8,1245.3 536.7,1243.9 547.7,1242.6 558.6,1241.2 569.6,1239.9 580.5,1238.7 591.5,1237.4 602.4,1236.1 613.4,1234.9 624.3,1233.7 635.3,1232.5 646.2,1231.4 657.2,1230.2 668.1,1229.2 679.1,1228.1 690.0,1227.2" fill="none" stroke="#008c84" stroke-width="4.6" stroke-linejoin="round"/>
+<polyline points="164.4,1531.6 175.4,1457.1 186.3,1395.5 197.3,1380.4 208.2,1367.0 219.2,1354.8 230.1,1343.8 241.1,1337.0 252.0,1327.5 263.0,1321.6 273.9,1313.2 284.9,1307.9 295.8,1305.2 306.8,1300.1 317.7,1295.2 328.7,1290.6 339.6,1286.2 350.6,1281.9 361.5,1277.9 372.5,1274.1 383.4,1272.1 394.4,1268.6 405.3,1265.1 416.3,1263.4 427.2,1260.0 438.2,1258.4 449.1,1255.3 460.1,1253.7 471.0,1252.2 482.0,1249.3 492.9,1247.8 503.9,1246.4 514.8,1245.0 525.8,1242.3 536.7,1241.0 547.7,1239.7 558.6,1238.4 569.6,1237.1 580.5,1235.8 591.5,1234.6 602.4,1233.4 613.4,1232.2 624.3,1231.0 635.3,1229.8 646.2,1228.7 657.2,1227.6 668.1,1226.5 679.1,1225.5 690.0,1224.6" fill="none" stroke="#7b4bb7" stroke-width="3.8" stroke-dasharray="8,5" stroke-linejoin="round"/>
+<text x="722.0" y="1160.0" text-anchor="start" fill="#14293a" font-weight="700" font-size="21">Meniscus Rim Creep &amp; Relaxation</text>
+<rect x="722" y="1178" width="414" height="72" rx="8" fill="#f5f8fa" stroke="#dde6ed"/>
+<text x="736.0" y="1202.0" text-anchor="start" fill="#e03e52" font-weight="700" font-size="18">L0 Flat 0.65 mm (6 L/m, 75°)</text>
+<text x="736.0" y="1232.0" text-anchor="start" fill="#14293a" font-weight="550" font-size="16.5">Creep: 1.4 µm  ·  L80: 40.8 mm  ·  Ripple: 0.7 µm</text>
+<rect x="722" y="1262" width="414" height="72" rx="8" fill="#f5f8fa" stroke="#dde6ed"/>
+<text x="736.0" y="1286.0" text-anchor="start" fill="#d4631e" font-weight="700" font-size="18">L0 Flat 0.65 mm (3 L/m, 35° wet)</text>
+<text x="736.0" y="1316.0" text-anchor="start" fill="#14293a" font-weight="550" font-size="16.5">Creep: 472.0 µm  ·  L80: 34.5 mm  ·  Ripple: 9.3 µm</text>
+<rect x="722" y="1346" width="414" height="72" rx="8" fill="#f5f8fa" stroke="#dde6ed"/>
+<text x="736.0" y="1370.0" text-anchor="start" fill="#008c84" font-weight="700" font-size="18">L1 Bevel 0.22 mm (6 L/m, 75°)</text>
+<text x="736.0" y="1400.0" text-anchor="start" fill="#14293a" font-weight="550" font-size="16.5">Creep: 0.7 µm  ·  L80: 35.2 mm  ·  Ripple: 0.8 µm</text>
+<rect x="722" y="1430" width="414" height="72" rx="8" fill="#f5f8fa" stroke="#dde6ed"/>
+<text x="736.0" y="1454.0" text-anchor="start" fill="#2b9348" font-weight="700" font-size="18">L1 Bevel 0.22 mm (3 L/m, 35° wet)</text>
+<text x="736.0" y="1484.0" text-anchor="start" fill="#14293a" font-weight="550" font-size="16.5">Creep: 283.6 µm  ·  L80: 33.9 mm  ·  Ripple: 11.7 µm</text>
+<rect x="722" y="1514" width="414" height="72" rx="8" fill="#f5f8fa" stroke="#dde6ed"/>
+<text x="736.0" y="1538.0" text-anchor="start" fill="#7b4bb7" font-weight="700" font-size="18">L2 Zero-land 0.22 (6 L/m, 75°)</text>
+<text x="736.0" y="1568.0" text-anchor="start" fill="#14293a" font-weight="550" font-size="16.5">Creep: 0.7 µm  ·  L80: 33.1 mm  ·  Ripple: 0.8 µm</text>
+<rect x="1230" y="975" width="1110" height="675" rx="16" fill="#ffffff" stroke="#d3dfe7" stroke-width="2"/>
+<text x="1266.0" y="1027.0" text-anchor="start" fill="#14293a" font-weight="700" font-size="31">4. Gravity-Bucket Operating Curve &amp; Swirl / Land BL Summary</text>
+<text x="1266.0" y="1063.0" text-anchor="start" fill="#496074" font-weight="500" font-size="21">Equilibrium discharge &amp; 45° arc range vs. bucket water height (5/8″ garden hose + nozzle CFD)</text>
+<path d="M1330.0 1535.0 L1860.0 1535.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1318.0" y="1541.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">0</text>
+<path d="M1330.0 1437.5 L1860.0 1437.5" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1318.0" y="1443.5" text-anchor="end" fill="#496074" font-weight="500" font-size="19">3</text>
+<path d="M1330.0 1340.0 L1860.0 1340.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1318.0" y="1346.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">6</text>
+<path d="M1330.0 1242.5 L1860.0 1242.5" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1318.0" y="1248.5" text-anchor="end" fill="#496074" font-weight="500" font-size="19">9</text>
+<path d="M1330.0 1145.0 L1860.0 1145.0" fill="none" stroke="#dce6ed" stroke-width="1.4"/>
+<text x="1318.0" y="1151.0" text-anchor="end" fill="#496074" font-weight="500" font-size="19">12</text>
+<text x="1355.2" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">0.25</text>
+<text x="1481.4" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">0.50</text>
+<text x="1607.6" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">0.75</text>
+<text x="1733.8" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">1.00</text>
+<text x="1834.8" y="1567.0" text-anchor="middle" fill="#496074" font-weight="500" font-size="19">1.20</text>
+<text x="1595.0" y="1605.0" text-anchor="middle" fill="#496074" font-weight="600" font-size="20">Bucket water surface height above nozzle (m)</text>
+<text x="1265.0" y="1129.0" text-anchor="start" fill="#496074" font-weight="600" font-size="19">Flow rate (L/min)</text>
+<path d="M1330.0 1340.0 L1860.0 1340.0" fill="none" stroke="#8ea4b5" stroke-width="1.6" stroke-dasharray="6,5"/>
+<text x="1850.0" y="1362.0" text-anchor="end" fill="#496074" font-weight="600" font-size="17">6.0 L/min design point (~40 cm arc)</text>
+<polyline points="1355.2,1357.2 1431.0,1307.8 1481.4,1279.9 1607.6,1220.5 1733.8,1170.3 1834.8,1134.5" fill="none" stroke="#008c84" stroke-width="4.8" stroke-linejoin="round"/>
+<polyline points="1355.2,1360.0 1431.0,1310.8 1481.4,1283.0 1607.6,1223.7 1733.8,1173.8 1834.8,1138.1" fill="none" stroke="#e03e52" stroke-width="3.8" stroke-dasharray="8,5" stroke-linejoin="round"/>
+<polyline points="1355.2,1369.3 1431.0,1322.6 1481.4,1296.2 1607.6,1239.7 1733.8,1192.0 1834.8,1158.0" fill="none" stroke="#7b4bb7" stroke-width="4.0" stroke-linejoin="round"/>
+<line x1="1895" y1="1143" x2="1929" y2="1143" stroke="#008c84" stroke-width="4.8"/>
+<text x="1939.0" y="1150.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">1.5 m hose · K = 10⁻⁷ m² (20 PPI)</text>
+<line x1="1895" y1="1177" x2="1929" y2="1177" stroke="#e03e52" stroke-width="3.8" stroke-dasharray="8,5"/>
+<text x="1939.0" y="1184.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">1.5 m hose · K = 10⁻⁸ m² (10× tighter)</text>
+<line x1="1895" y1="1211" x2="1929" y2="1211" stroke="#7b4bb7" stroke-width="4.0"/>
+<text x="1939.0" y="1218.0" text-anchor="start" fill="#14293a" font-weight="600" font-size="18">3.0 m hose · K = 10⁻⁷ m²</text>
+<rect x="1895" y="1270" width="410" height="106" rx="10" fill="#f5f8fa" stroke="#dde6ed"/>
+<text x="1911.0" y="1298.0" text-anchor="start" fill="#008c84" font-weight="700" font-size="19">Foam K Insensitivity</text>
+<text x="1911.0" y="1324.0" text-anchor="start" fill="#14293a" font-weight="500" font-size="16.5">10× tighter foam (10⁻⁸ vs 10⁻⁷ m²) shifts flow</text>
+<text x="1911.0" y="1346.0" text-anchor="start" fill="#14293a" font-weight="500" font-size="16.5">at 0.4 m head by &lt; 1.5% (6.90 vs 6.99 L/min).</text>
+<text x="1911.0" y="1368.0" text-anchor="start" fill="#14293a" font-weight="500" font-size="16.5">Hose length matters 6× more.</text>
+<rect x="1895" y="1388" width="410" height="106" rx="10" fill="#f5f8fa" stroke="#dde6ed"/>
+<text x="1911.0" y="1416.0" text-anchor="start" fill="#008c84" font-weight="700" font-size="19">Swirl Attenuation</text>
+<text x="1911.0" y="1442.0" text-anchor="start" fill="#14293a" font-weight="500" font-size="16.5">4-spoke distributor + foam + 45 mm straws kill</text>
+<text x="1911.0" y="1464.0" text-anchor="start" fill="#14293a" font-weight="500" font-size="16.5">S_in = 0.25 swirl to &lt; 0.001% before 7.5×</text>
+<text x="1911.0" y="1486.0" text-anchor="start" fill="#14293a" font-weight="500" font-size="16.5">contraction spin-up.</text>
+<rect x="1895" y="1506" width="410" height="106" rx="10" fill="#f5f8fa" stroke="#dde6ed"/>
+<text x="1911.0" y="1534.0" text-anchor="start" fill="#008c84" font-weight="700" font-size="19">Exit Land BL Thinning</text>
+<text x="1911.0" y="1560.0" text-anchor="start" fill="#14293a" font-weight="500" font-size="16.5">Trimming land_h 1.6 → 0.4 → 0.0 mm thins δ* from</text>
+<text x="1911.0" y="1582.0" text-anchor="start" fill="#14293a" font-weight="500" font-size="16.5">104.53 → 97.53 → 94.98 µm.</text>
+</svg>

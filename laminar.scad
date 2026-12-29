@@ -4,10 +4,11 @@
 // Start with the dry fit_test. See README.md for hardware and water tests.
 include <BOSL2/std.scad>
 include <BOSL2/threading.scad>
+include <BOSL2/isosurface.scad>
 
 /* [View or print] */
 // Single parts are bed-oriented. Views show water moving from -Z to +Z.
-PART = "section"; // [section,assembly,exploded,fit_test,base,annular,sleeve,nozzle]
+PART = "section"; // [section,assembly,exploded,fit_test,base,annular,gyroid,sleeve,nozzle]
 
 /* [US 3/4-11.5 garden hose] */
 // Extra DIAMETER, not radius. Adjust on fit_test, never by scaling the STL.
@@ -20,23 +21,25 @@ seat_depth = 12.6; // [11:0.2:16]
 shell_clearance = 0.50; // [0.2:0.05:0.9]
 
 /* [Conditioner] */
-// Radial running clearance of both removable inserts
+// Radial running clearance of removable inserts
 insert_gap = 0.30; // [0.2:0.05:0.6]
 // Length of the matched C2 S-curve expansion (36 mm = 36.1 deg max overhang)
 expand_h = 36; // [30:2:48]
-// Uncompressed open-cell aquarium foam pad
+// Uncompressed open-cell aquarium foam bay (20 -> 19 mm seated; fits 9.5 mm gyroid + ~10 mm foam)
 foam_thick = 20; // [10:1:35]
+// Split the 19 mm foam bay into a 9.5 mm gyroid pre-mixer puck + ~10 mm foam pad
+use_gyroid = true;
 // Length of the cut cocktail straws, not including the retaining grid
 cut_len = 45; // [35:1:65]
-// Square opening; must be smaller than the OUTSIDE diameter of one straw
-grid_open = 2.0; // [1.2:0.1:3]
+// Square opening; must be smaller than the OUTSIDE diameter of one straw (2.3/0.60 = 62.9% open)
+grid_open = 2.3; // [1.2:0.1:3]
 
 /* [Jet] */
 exit_id = 8; // [6:0.5:14]
 // Length of contraction, excluding settling space and straight outlet
 nozzle_height = 62; // [55:1:85]
-// Radial edge thickness at the outlet
-lip = 0.65; // [0.5:0.05:1]
+// Radial flat edge thickness at the 45-deg beveled outlet
+lip = 0.25; // [0.2:0.05:1]
 
 /* [Hidden] */
 $fn = $preview ? 96 : 192;
@@ -70,7 +73,11 @@ joint_overlap = stop_z0 + (stop_mouth_r - shell_r_min); // 27.3 mm
 
 // Z increases from the joint mouth toward the hose in the base's PRINT frame.
 grid_h = 1.2;
-grid_web = 0.85;
+grid_web = 0.60;
+grid_rim = 1.8;
+gyroid_h = 9.5;
+gyroid_cell = 11.0;
+gyroid_iso = 0.36;
 straw_len = cut_len + grid_h;
 plate_h = 3;
 pad_h = foam_thick - 1;
@@ -106,13 +113,13 @@ guide_steps = $preview ? 28 : 64;
 guide_cap_steps = $preview ? 10 : 20;
 
 settle_h = 12;
-land_h = 1.6;
+land_h = 0.4;
 exit_r = exit_id / 2;
 tip_z = settle_h + nozzle_height + land_h;
 steps = $preview ? 48 : 128;
 
 assert(insert_r - flow_r >= 1.2 && insert_gap > 0, "Check cartridge rim and gap");
-assert(pad_h > 0 && straw_len > 0, "Invalid conditioner dimensions");
+assert(pad_h > 0 && straw_len > 0 && (!use_gyroid || pad_h - gyroid_h >= 4), "Invalid conditioner dimensions");
 assert(exit_r > 0 && exit_r < flow_r && lip > 0 && lip < wall, "Check outlet");
 assert(nozzle_height >= 1.875 * (flow_r - exit_r), "Contraction exceeds 45 degrees");
 assert(expand_h >= 1.25 * (flow_r - inlet_r), "Expansion S-curve exceeds 45 degrees");
@@ -273,7 +280,27 @@ module annular_distributor() {
     }
 }
 
+// Optional 9.5 mm Sheet-Gyroid pre-mixer puck (~76% open porosity, ~1.0 mm walls).
+// Seats immediately downstream of annular.stl ahead of a ~10 mm sponge in the standard base.
+function _gyroid_puck_field(x, y, z) =
+    let(
+        r = sqrt(x * x + y * y),
+        k = 360 / gyroid_cell,
+        g = abs(sin(k * x) * cos(k * y) + sin(k * y) * cos(k * z) + sin(k * z) * cos(k * x)) - gyroid_iso
+    )
+    max(min(g, flow_r - r), r - insert_r);
+
+module gyroid_puck() {
+    vox = $preview ? 1.5 : 0.85;
+    bb = [[-insert_r - 1, -insert_r - 1, 0], [insert_r + 1, insert_r + 1, gyroid_h]];
+    isosurface(
+        function(x, y, z) _gyroid_puck_field(x, y, z),
+        [-INF, 0], bounding_box = bb, voxel_size = vox, exact_bounds = true, convexity = 12);
+}
+
 // Print grid on the bed, then flip for use: grid faces the nozzle.
+// Solid 1.8 mm outer grid border blocks peripheral straw-packing bypass;
+// 2.3 mm openings / 0.60 mm ribs raise open area to 62.9% to halve wake wobble.
 module straw_sleeve() {
     pitch = grid_open + grid_web;
     n = ceil(flow_r / pitch);
@@ -281,8 +308,14 @@ module straw_sleeve() {
         rotate_extrude() translate([flow_r, 0]) square([insert_r - flow_r, straw_len]);
         linear_extrude(height = grid_h, convexity = 8) intersection() {
             circle(r = flow_r + 0.5);
-            union() for (a = [0, 90], i = [-n:n]) rotate(a) translate([(i + 0.5) * pitch, 0])
-                square([grid_web, 2 * insert_r], center = true);
+            union() {
+                difference() {
+                    circle(r = flow_r + 0.6);
+                    circle(r = flow_r - grid_rim);
+                }
+                for (a = [0, 90], i = [-n:n]) rotate(a) translate([(i + 0.5) * pitch, 0])
+                    square([grid_web, 2 * insert_r], center = true);
+            }
         }
     }
 }
@@ -295,7 +328,7 @@ function contour(t, offset = 0) = [
 ];
 
 module nozzle_cone() {
-    bevel_h = 5;
+    bevel_h = wall - lip; // 45-deg external bevel to crisp 0.25 mm exit rim
     // Recess the inner thread core 0.15 mm inside shell_r_min so the union with
     // trapezoidal_threaded_rod has zero coincident faces (zero degenerate facets).
     th_core_r = shell_r_min - 0.15;
@@ -361,22 +394,30 @@ module seal(explode) {
 
 module layout(explode = false) {
     gap = explode ? 14 : 0;
+    g_step = (explode && use_gyroid) ? gap : 0;
     // Nozzle nose sits at z=0 in assembly coordinates; base overlaps down to z=-joint_overlap.
     // Rotate base by 315 deg to match the exact centered meshing phase (aligns grip flutes too).
     color("SteelBlue") translate([0, 0, joint_overlap]) rotate([180, 0, 315]) base_section();
     color("DimGray") translate([0, 0, joint_overlap - seat_z - 3 - 3 * gap]) washer();
     shift = explode ? (plate_z - sleeve_z0) + guide_h + gap : 0;
     color("DarkOrange") translate([0, 0, shift - (plate_z - sleeve_z0)]) rotate([180, 0, 45]) annular_distributor();
-    color("CadetBlue") translate([0, 0, shift + gap - (plate_z - sleeve_z0)]) cylinder(r = chamber_r, h = pad_h);
-    color("Gold") translate([0, 0, shift + 2 * gap]) rotate([180, 0, 0]) straw_sleeve();
-    color("Ivory") translate([0, 0, shift + 2 * gap - straw_len]) example_straws();
-    color("DimGray") translate([0, 0, shift + 3 * gap + (oring_z0 + oring_z1) / 2]) seal(explode);
-    color("LightSkyBlue") translate([0, 0, shift + 4 * gap]) nozzle_cone();
+    if (use_gyroid) {
+        color("MediumSeaGreen") translate([0, 0, shift + gap - (plate_z - sleeve_z0)]) gyroid_puck();
+        color("CadetBlue") translate([0, 0, shift + gap + g_step + gyroid_h - (plate_z - sleeve_z0)])
+            cylinder(r = chamber_r, h = pad_h - gyroid_h);
+    } else {
+        color("CadetBlue") translate([0, 0, shift + gap - (plate_z - sleeve_z0)]) cylinder(r = chamber_r, h = pad_h);
+    }
+    color("Gold") translate([0, 0, shift + 2 * gap + g_step]) rotate([180, 0, 0]) straw_sleeve();
+    color("Ivory") translate([0, 0, shift + 2 * gap + g_step - straw_len]) example_straws();
+    color("DimGray") translate([0, 0, shift + 3 * gap + g_step + (oring_z0 + oring_z1) / 2]) seal(explode);
+    color("LightSkyBlue") translate([0, 0, shift + 4 * gap + g_step]) nozzle_cone();
 }
 
 if      (PART == "base")     base_section();
 else if (PART == "fit_test") fit_test();
 else if (PART == "annular")  annular_distributor();
+else if (PART == "gyroid")   gyroid_puck();
 else if (PART == "sleeve")   straw_sleeve();
 else if (PART == "nozzle")   nozzle_cone();
 else if (PART == "assembly") layout();

@@ -1,0 +1,6 @@
+case,cells,flow_L_min,land_h_mm,lip_flat_mm,contact_angle_deg,wetting_creep_um,jet_radius_mm,relax_L80_mm,relax_L95_mm,surface_ripple_rms_um,capillary_dp_Pa,analytic_laplace_Pa,jet_flux_err_pct
+L0_base_land1p6_flat0p65_petg75,5808,6.0,1.6,0.65,75.0,1.4,3.9586,40.81,48.0,0.73,18.36,18.39,0.123
+L0_wet_land1p6_flat0p65_scuffed35,5808,3.0,1.6,0.65,35.0,472.0,3.9886,34.46,48.0,9.3,18.3,18.25,0.608
+L1_bevel45_land0p4_rim0p22_petg75,4576,6.0,0.4,0.22,75.0,0.7,3.9611,35.16,48.0,0.77,18.35,18.38,0.138
+L1_wet_land0p4_rim0p22_scuffed35,4576,3.0,0.4,0.22,35.0,283.6,3.9856,33.91,48.0,11.66,18.33,18.27,0.124
+L2_zeroland_rim0p22_petg75,4576,6.0,0.0,0.22,75.0,0.7,3.9621,33.06,48.0,0.78,18.35,18.37,0.141

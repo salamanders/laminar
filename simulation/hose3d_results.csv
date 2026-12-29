@@ -1,0 +1,6 @@
+case,cells,dp_throat_to_lip_Pa,dist_out_CV_pct,dist_reverse_pct,straw_in_CV_pct,straw_in_quad_skew_pct,straw_in_crossflow_pct,stagnant_bubble_risk_pct,settle_CV_pct,exit_CV_pct,exit_swirl_max_pct,exit_perp_rms_pct
+H0_straight_4spoke_19mm_foam,144342,2186.8,147.83,15.36,5.61,5.79,5.29,0.85,4.77,10.77,8.139,8.214
+H1_curved90_4spoke_19mm_foam,150897,2205.5,173.88,19.53,7.4,14.29,16.09,3.07,7.69,13.076,6.348,9.831
+H2_curved90_4spoke_nofoam,150897,2186.1,258.27,40.8,67.86,78.46,230.05,2.11,18.18,13.081,6.247,9.842
+H3_curved90_cone_gyroid_10foam,216252,2910.3,89.83,9.52,3.38,0.78,3.81,0.78,5.85,13.078,6.341,9.828
+H4_curved90_postvane_gyroid_10foam,219414,2211.8,180.15,26.42,5.47,8.38,10.96,1.97,6.47,13.067,6.359,9.822

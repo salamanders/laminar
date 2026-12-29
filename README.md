@@ -8,7 +8,7 @@ A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end**
 
 > **Use a low-head water source, not a pressurized tap.** The printed thread is a mechanical interface, not a pressure rating. Start with an open bucket feeding a short garden hose by gravity. A partly closed faucet limits flow but does **not** limit static pressure if the foam or outlet blocks. Never cap the outlet, test with compressed air, or leave it unattended. Drain before opening. Not for drinking water.
 
-[See the internal flow simulation](simulation/README.md) ([PNG](simulation/flow.png) · [SVG](simulation/flow.svg)) for the computed speed field, passage flow splits, flow sweep, and modeling limitations.
+[See the internal flow simulation](simulation/README.md) ([Flow map](simulation/flow.png) · [Extended 3D/DNS/VOF studies](simulation/studies.png)) for the computed speed field, bent-hose & gyroid mixing tests, straw/grid wake DNS, nozzle-tip water detachment, and modeling limitations.
 
 ## Print the fit test first
 
@@ -25,16 +25,17 @@ If it binds, first confirm the thread standard and remove stray filament. Then i
 | [fit_test.stl](prints/fit_test.stl) | Base down, threads up | 38 × 15.6 mm / 9.1 cm³ | Print first to dial in hose thread fit |
 | [base.stl](prints/base.stl) | Joint mouth down, socket up | 87.6 × 151.8 mm / 146.8 cm³ | Hose inlet, 36 mm S-curve hull, smooth O-ring bore, female shell threads |
 | [annular.stl](prints/annular.stl) | Wide ribbed face down, noses up | 63.4 × 43.0 mm / 10.2 cm³ | Matched 36 mm S-curve annular flow distributor |
-| [sleeve.stl](prints/sleeve.stl) | Grid down | 63.4 × 46.2 mm / 16.7 cm³ | 60 mm cartridge for **45 mm** cocktail-straw pieces |
-| [nozzle.stl](prints/nozzle.stl) | Spigot down, tip up | 87.6 × 75.6 mm / 87.3 cm³ | Male shell threads, radial O-ring groove, 62 mm quintic nozzle to 8 mm lip |
+| [gyroid.stl](prints/gyroid.stl) | Flat face down *(optional)* | 63.4 × 9.5 mm / 9.3 cm³ | Optional 9.5 mm Sheet-Gyroid pre-mixer puck (pairs with ~10 mm foam in same base) |
+| [sleeve.stl](prints/sleeve.stl) | Grid down | 63.4 × 46.2 mm / 16.7 cm³ | 60 mm cartridge for **45 mm** straws (2.3 mm / 62.9%-open grid + outer wall-gap ring) |
+| [nozzle.stl](prints/nozzle.stl) | Spigot down, tip up | 87.6 × 74.4 mm / 87.6 cm³ | Male shell threads, radial O-ring groove, 62 mm quintic nozzle to 45°-beveled 8 mm lip |
 
-*\*PrusaSlicer 2.9.4 estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports.*
+*\*PrusaSlicer estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports.*
 
 Also gather (zero bolts or nuts required):
 
 - One standard flat rubber garden-hose washer (~25 mm OD × 16 mm ID × 3 mm thick) and one soft **66 mm ID × 3 mm cross-section** metric O-ring (72 mm OD; sits in the 67.6 mm spigot groove inside the 72.4 mm smooth female bore for 20% nominal radial squeeze).
-- One **64 mm diameter × 20 mm** disk of clean, freely draining open-cell aquarium filter foam (~20–30 PPI). No soap, abrasive pads, or loose fibres. It compresses to 19 mm when assembled.
-- Straight, single-bore plastic cocktail straws, preferably **3–4 mm OD**—roughly 180–190 cut 45 mm pieces at 4 mm OD, or 300–320 pieces at 3 mm OD, plus spares. Avoid paper, solid stirrers, and corrugated bends. Confirm no straw end slips through the printed 2 mm grid.
+- Either one **64 mm diameter × 20 mm** disk of clean, freely draining open-cell aquarium filter foam (~20–30 PPI, compresses to 19 mm), **or** one **64 mm × 10–11 mm** foam disk paired with [gyroid.stl](prints/gyroid.stl) right after the distributor (cuts bent-hose lopsidedness by 41% with zero extra pressure drop). No soap, abrasive pads, or loose fibres.
+- Straight, single-bore plastic cocktail straws, preferably **3–4 mm OD**—roughly 180–190 cut 45 mm pieces at 4 mm OD, or 300–320 pieces at 3 mm OD, plus spares. Avoid paper, solid stirrers, and corrugated bends. Confirm no straw end slips through the printed 2.3 mm grid.
 
 ## Curved annular distributor
 
@@ -76,7 +77,7 @@ For the jet itself, the last few millimetres of the nozzle bore and the exit edg
 ### Pack and assemble
 
 1. Set [sleeve.stl](prints/sleeve.stl) **grid down** on a flat table and fill it with square-cut 45 mm cocktail straws. Check both ends are open, tap the bundle level, and fill large edge gaps without crushing the straws (no glue). Straws should sit flush with the open rim.
-2. Place the rinsed foam disk on the open end of the straws, then place [annular.stl](prints/annular.stl) **wide ribbed face against the foam, narrow rounded noses pointing up**.
+2. Place the rinsed 20 mm foam disk (or ~10 mm foam disk topped with [gyroid.stl](prints/gyroid.stl)) on the open end of the straws, then place [annular.stl](prints/annular.stl) **wide ribbed face down against the gyroid/foam, narrow rounded noses pointing up**.
 3. Slide the inverted [base.stl](prints/base.stl) down over the stack, hold the retaining grid in place, and flip the assembly upright. The annular ring seats on the 45° bevel and the **retaining grid now faces the nozzle**, resting just behind the smooth O-ring seal bore.
 4. Roll the **66 × 3 mm O-ring** into the spigot groove on [nozzle.stl](prints/nozzle.stl), wet it with clean water (or a dab of food-grade silicone grease), and wipe the smooth female seal bore in [base.stl](prints/base.stl) clean.
 5. Thread [nozzle.stl](prints/nozzle.stl) smoothly into [base.stl](prints/base.stl) by hand using the fluted collars until the 45° stop cone seats firmly (the 16 grip flutes align when seated, compressing the foam by ~1 mm without crushing the straws). Never force cross-threaded plastic. Seat the hose washer, thread onto the hose by hand, and support the housing independently of the hose.
@@ -90,7 +91,7 @@ For the jet itself, the last few millimetres of the nozzle bore and the exit edg
 
 ## Editing and verification
 
-Open [laminar.scad](laminar.scad) with BOSL2 installed. `PART="section"`, `"assembly"`, and `"exploded"` are inspection views; choose any of `fit_test`, `base`, `annular`, `sleeve`, or `nozzle`, render (F6), and export STL. `shell_clearance` adjusts the main housing threads on `base.stl`; `expand_h` adjusts the S-curve expansion length on `base.stl` and `annular.stl` together; `cut_len` adjusts the base and sleeve; `foam_thick` adjusts the base; `grid_open` changes the sleeve; `exit_id` changes the nozzle.
+Open [laminar.scad](laminar.scad) with BOSL2 installed. `PART="section"`, `"assembly"`, and `"exploded"` are inspection views; choose any of `fit_test`, `base`, `annular`, `gyroid`, `sleeve`, or `nozzle`, render (F6), and export STL. `shell_clearance` adjusts the main housing threads on `base.stl`; `expand_h` adjusts the S-curve expansion length on `base.stl` and `annular.stl` together; `use_gyroid` toggles the 9.5 mm gyroid puck + 9.5 mm foam split in the assembly views; `cut_len` adjusts the base and sleeve; `foam_thick` adjusts the base; `grid_open` changes the sleeve; `exit_id` and `lip` change the nozzle.
 
 ### Mesh check after any CAD edit
 
@@ -102,4 +103,4 @@ for f in prints/*.stl; do prusa-slicer --info "$f"; done
 
 Every part must report `manifold = yes`, `number_of_parts = 1`, and **no** repair fields (`degenerate_facets`, `facets_removed`, `edges_fixed`, `facets_reversed`, `backwards_edges`), plus zero open/non-manifold edges or vertices, zero zero-area triangles, and zero self-intersections.
 
-All five supplied STLs rendered in OpenSCAD 2025.02.26 (BOSL2 2.0.716, Manifold backend) with `--hardwarnings` and zero warnings, passed PrusaSlicer 2.9.4 `--info` with zero repairs and zero supports, passed topological and Blender BVH self-intersection checks with zero errors, and passed zero-interference CAD fit checks across the threaded housing joint (`shell_clearance = 0.30` and `0.50 mm`), `sleeve.stl`, and `annular.stl` (`insert_gap = 0.2, 0.3, and 0.6 mm`). These are digital geometry checks, not physical fit, pressure, or jet-coherence tests.
+All six supplied STLs rendered in OpenSCAD with BOSL2 (`--hardwarnings`, zero warnings), passed PrusaSlicer `--info` with `manifold = yes`, `number_of_parts = 1`, zero repairs, and zero supports, passed watertight/winding/Manifold3D topological checks with zero zero-area triangles, and passed 3D boolean zero-interference CAD fit checks across `base.stl`, `nozzle.stl`, `sleeve.stl`, `gyroid.stl`, and `annular.stl`. These are digital geometry checks, not physical fit, pressure, or jet-coherence tests.

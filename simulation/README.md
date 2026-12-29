@@ -2,6 +2,8 @@
 
 [High-res flow map (PNG)](flow.png) · [Vector graphic (SVG)](flow.svg) · [9 solved cases](results.csv) · [Solver](flow.py) · [Fine turbulent field](fine.npz) · [Parabolic stress test](parab.npz) · [No-foam field](nofoam.npz)
 
+[Extended 4-panel CFD campaign (PNG)](studies.png) · [Vector (SVG)](studies.svg) · [Before & after flow map (PNG)](improved_flow.png) · [SVG](improved_flow.svg) · [Swirl & BL FEM](swirl_head.py) ([CSV](swirl_bl_results.csv) · [Bucket curve](bucket_head_results.csv)) · [Straw & Grid DNS](of_grid_dns.py) ([CSV](grid_dns_results.csv)) · [3D Hose & Gyroid TPMS](of_hose3d.py) ([CSV](hose3d_results.csv)) · [Sharp-VOF Exit Lip](of_lip_vof.py) ([CSV](lip_vof_results.csv))
+
 ![Steady axisymmetric CFD of the S-curve garden hose laminar jet at 6 L/min](flow.png)
 
 ## Key results (6 L/min, 8 mm outlet)
@@ -46,7 +48,73 @@ python3 measure.py fine.npz parab.npz nofoam.npz
 python3 plot.py
 ```
 
-[plot.py](plot.py) outputs [flow.svg](flow.svg) using only NumPy and the Python standard library; rasterize to PNG with `sips -s format png flow.svg --out flow.png` on macOS.
+[plot.py](plot.py) outputs [flow.svg](flow.svg) using only NumPy and the Python standard library; rasterize to PNG with `sips -s format png flow.svg --out flow.png` on macOS (or `rsvg-convert` on Linux).
+
+## Extended 3D, DNS & Sharp-VOF campaign
+
+To test design questions that steady axisymmetric porous-media CFD cannot see—**bent garden-hose lopsidedness, 3D-printed Gyroid TPMS pre-mixers, water sneaking around the outer edge of the round straws, wakes behind the 3D-printed retaining grid, and water clinging to the flat plastic nozzle rim in air**—four additional physics solvers were added alongside [flow.py](flow.py):
+
+![Extended 4-panel multi-fidelity CFD summary](studies.png)
+
+### 1. Straw wall-gap & retaining-grid micro-wake DNS ([of_grid_dns.py](of_grid_dns.py) → [grid_dns_results.csv](grid_dns_results.csv))
+
+Unsteady laminar direct numerical simulation (`OpenFOAM pimpleFoam`, Gmsh body-fitted wedges `G0–G3` through the full 56.25:1 contraction plus true 3D crossed-grid periodic patches `G0_3D`, `G2_3D`) resolving individual `3.36 mm` ID / `0.30 mm` wall straws and rectangular retaining-grid bars:
+
+| Case | Geometry | Outer-edge bypass (`x = 4 mm`) | Settling-end CV (90%) | 8 mm Exit CV (90%) | 3D Crossed-grid unsteadiness `Tu` (`x = 18 mm`) | Post-grid Δp |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `G0` (baseline) | `2.0 / 0.85 mm` grid (`49.2%` open) + `1.8 mm` outer straw gap | **`2.05×` mean** | 31.2% | 16.2% | 3.67% (`G0_3D`) | 2,236 Pa |
+| `G1` (+ rim blocker) | `2.0 / 0.85 mm` grid + `1.8 mm` outer sleeve blocker lip | **0.64×** | 31.1% | 15.5% | — | 2,232 Pa |
+| `G2` (`63%` grid + blocker) | **`2.3 / 0.60 mm` grid (`62.9%` open)** + outer blocker lip | **0.15×** | 28.7% | **9.6%** | **1.75%** (`G2_3D`, **−52%**) | **2,131 Pa** |
+| `G3` (`20 mm` settle + blocker) | `2.0 / 0.85 mm` grid + blocker + **`settle_h = 20 mm`** (`+8 mm`) | 0.86× | **18.9%** | **4.8%** | — | 2,109 Pa |
+
+- **Takeaway A (high value, zero size increase):** Round straws packed inside a round `60 mm` bore inevitably leave crescent gaps up to `~1.8 mm` along the outer sleeve wall, creating a **`2.05×` fast ring of water** sneaking around the straws (`G0`). Adding a `~1.7–1.8 mm` solid outer perimeter ring to the grid face of `sleeve.stl` (`G1`) completely blocks this shortcut with zero print overhangs.
+- **Takeaway B (crossing the 57% open-area jet-coalescence threshold):** Opening `grid_open` from `2.0` to `2.3 mm` and slimming `grid_web` from `0.85` to `0.60 mm` raises 3D open area from `49.2%` to **`62.9%`** (still blocking `≥ 3.0 mm` OD straws), cutting 3D wake unsteadiness `Tu` more than in half (`3.67% → 1.75%`) and saving `~105 Pa`.
+
+### 2. 3D curved garden hose & pore-resolved Gyroid TPMS ([of_hose3d.py](of_hose3d.py) → [hose3d_results.csv](hose3d_results.csv))
+
+Full 3D `OpenFOAM simpleFoam` (`snappyHexMesh`, `144k–219k` cells, `kOmegaSST` + anisotropic `fvOptions` porous zones + watertight marching-cubes Sheet-Gyroid STL obstacles) fed by a non-planar twisted 90° curved garden hose at `6 L/min`:
+
+| Case | 3D Configuration | Throat-to-lip Δp | Straw-inlet CV | 90°-hose quadrant skew | Sideways cross-flow | Stagnant bubble zone | Post-straw settling CV |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `H0` | Straight pipe + 4-spoke distributor + `19 mm` foam | 2,187 Pa | 5.6% | 5.8% | 5.3% | 0.85% | 4.8% |
+| `H1` | **90° twisted hose + 4-spoke distributor + `19 mm` foam (baseline)** | **2,206 Pa** | **7.4%** | **14.3%** | **16.1%** | 3.07% | **7.7%** |
+| `H2` | 90° twisted hose + 4-spoke distributor + **no foam** | 2,186 Pa | 67.9% | **78.5%** | **230.1%** | 2.11% | 18.2% |
+| `H3` | 90° twisted hose + **Sheet-Gyroid inside 36 mm cone** + `9.5 mm` foam | **2,910 Pa (+705 Pa)** | 3.4% | 0.8% | 3.8% | 0.78% | 5.9% |
+| `H4` | 90° twisted hose + 4-spoke + **`9.5 mm` post-distributor Gyroid disk + `9.5 mm` foam** | **2,212 Pa (+6 Pa)** | **5.5%** | **8.4% (−41%)** | **11.0%** | **1.97%** | **6.5%** |
+
+- **Verdict on Gyroid inside the 36 mm widening cone (`H3` — skip):** While it scrambles hose bend skew effectively, placing dense gyroid walls in the fast throat costs **`+705 Pa` (`+32%` extra back-pressure**, ~7 cm higher bucket required) and creates an unserviceable debris trap ahead of the removable inserts.
+- **Verdict on Gyroid right after the distributor (`H4` — genuinely works as an optional drop-in puck, though not mandatory):** Because water has already slowed down 11× across the `60 mm` chamber, a `9.5 mm` Sheet-Gyroid disk (`11 mm` unit cell, `0.95 mm` walls, ~74% porosity) paired with a `9.5 mm` sponge adds **virtually zero back-pressure (`+6 Pa`, `< 1 mm` water head)** while actively shuttling water sideways out of the overloaded hose-bend quadrant—cutting straw-inlet quadrant skew by **41% (`14.3% → 8.4%`)** and restoring straight-pipe uniformity (`5.5%` vs `5.6%`). Once the `45 mm` straws finish straightening the flow, `H1` and `H4` perform very similarly at the nozzle exit, making `H4` an easy drop-in accessory puck for stiff/kinked hoses or thin `10 mm` sponges rather than a required change.
+
+### 3. Sharp-VOF exit lip wetting & free-jet relaxation ([of_lip_vof.py](of_lip_vof.py) → [lip_vof_results.csv](lip_vof_results.csv))
+
+Axisymmetric 5° wedge geometric sharp-VOF (`OpenFOAM interIsoFoam`, `~28 µm` radial lip resolution, `< 0.3%` Young–Laplace capillary pressure error vs `σ / R_jet = 18.38 Pa`, `0.12–0.14%` liquid flux conservation at `6 L/min`) coupled to the `7.19 µm`-resolved exit boundary layers from [swirl_head.py](swirl_head.py):
+
+| Case | Flow & PETG wetting state | `land_h` | Flat rim `lip` | Meniscus rim creep | 80% surface-speed recovery `L80` | Steady surface ripple RMS | Capillary Δp (analytic) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `L0` (baseline) | `6 L/min`, clean PETG (`75°`) | `1.6 mm` | `0.65 mm` | 1.4 µm | 40.8 mm | 0.73 µm | 18.36 Pa (18.39) |
+| `L0_wet` | `3 L/min`, scuffed/wet PETG (`35°`) | `1.6 mm` | `0.65 mm` | **472.0 µm** | 34.5 mm | 9.30 µm | 18.30 Pa (18.25) |
+| `L1` (45° bevel) | `6 L/min`, clean PETG (`75°`) | **`0.4 mm`** | **`0.22 mm`** | **0.7 µm** | **35.2 mm (−14%)** | 0.77 µm | 18.35 Pa (18.38) |
+| `L1_wet` | `3 L/min`, scuffed/wet PETG (`35°`) | **`0.4 mm`** | **`0.22 mm`** | **283.6 µm (−40%)** | 33.9 mm | 11.66 µm | 18.33 Pa (18.27) |
+| `L2` (zero-land) | `6 L/min`, clean PETG (`75°`) | `0.0 mm` | `0.22 mm` | 0.7 µm | 33.1 mm (−19%) | 0.78 µm | 18.35 Pa (18.37) |
+
+- **Takeaway:** Trimming the straight inner exit cylinder `land_h` from `1.6 mm` to **`0.4 mm`** thins the slow boundary-layer skin (`δ* = 104.5 → 97.5 µm`) so the free-jet surface accelerates to 80% of centerline speed **`5.6 mm` sooner in air**, while still leaving a `0.4 mm` land that can be wet-lapped without enlarging the `8 mm` bore. Pairing it with a crisp `45°` external bevel (`0.22–0.30 mm` flat rim instead of `0.65 mm`) physically caps sideways water clinging when the tip gets wet or scuffed at low flow (`472 µm → 284 µm`, **−40%**), reducing "teapot-effect" stream deflection.
+
+### 4. Swirl attenuation, boundary-layer grading & gravity-bucket curve ([swirl_head.py](swirl_head.py) → [swirl_bl_results.csv](swirl_bl_results.csv), [bucket_head_results.csv](bucket_head_results.csv))
+
+- **Swirl suppression:** Verified `99.84%` angular-momentum flux conservation across an inviscid 56.25:1 contraction (`7.5×` azimuthal spin-up). With the 4-spoke distributor, `19 mm` foam, and `45 mm` straws active, axisymmetric inlet swirl up to `S_in = 0.25` is attenuated to **`< 0.001%`** at the `8 mm` lip.
+- **Gravity-bucket height & sponge insensitivity:** A **10× tighter sponge** (`K = 10⁻⁸` vs `10⁻⁷ m²`) shifts nozzle Δp at `6 L/min` by only `+81 Pa` and changes gravity-bucket flow at `0.40 m` head by **`< 1.5%`** (`6.90` vs `6.99 L/min` on a `1.5 m` `5/8″` hose; `6.0 L/min` occurs near `~0.31 m` head on a `1.5 m` hose or `~0.35 m` on a `3.0 m` hose). Hose length (`1.5 m` vs `3.0 m`) affects flow rate **6× more** than sponge density.
+
+### Reproduce extended studies
+
+Requires Python 3 (`numpy`, `scipy`, `scikit-image`), OpenFOAM (`pimpleFoam`, `simpleFoam`, `interIsoFoam`), Gmsh, and `rsvg-convert`:
+
+```sh
+python3 swirl_head.py
+python3 of_grid_dns.py --workers 4
+python3 of_hose3d.py --workers 4
+python3 of_lip_vof.py --workers 4
+python3 plot_studies.py
+```
 
 ## Evaluating NVIDIA PhysicsNeMo vs. other fluid dynamics tools
 
@@ -80,4 +148,4 @@ In short: **PhysicsNeMo is an impressive force multiplier *on top of* CFD when a
 | **DeepXDE / NeuralOperator** | Lightweight SciML (PINNs, DeepONet, FNO) | None (PINNs) or moderate | Minimal boilerplate for academic PDE benchmarks, inverse parameter estimation, and operator research | Less scalable to million-node 3D industrial meshes than PhysicsNeMo; PINNs struggle at high Re | Academic SciML prototyping and small/moderate inverse PDE problems |
 | **Custom script ([flow.py](flow.py))** | Hand-rolled axisymmetric P1–P1 FEM | None | Zero-bloat NumPy/SciPy, exact control over custom geometry and anisotropic porous models, fast CPU iteration | Axisymmetric steady-state only; no 3D turbulence, discrete spokes, or air–water free surface | Fast, transparent 2D/axisymmetric engineering sanity checks like this nozzle |
 
-**Practical takeaway for this repository:** If we ever wanted to upgrade beyond [flow.py](flow.py) to capture 3D radial-spoke wakes, full turbulence intensity, or the air–water free surface exiting the 8 mm lip, **OpenFOAM** (using `interFoam` / `multiphaseInterFoam` or 3D RANS/LES with porous zones) is the logical next step. **PhysicsNeMo** would only make sense if we were running hundreds of parameterized 3D OpenFOAM nozzle designs and wanted an interactive surrogate on NVIDIA GPUs to search the geometry space.
+**Practical takeaway for this repository:** Pairing fast 2D/axisymmetric FEM ([flow.py](flow.py), [swirl_head.py](swirl_head.py)) with targeted **OpenFOAM** studies ([of_grid_dns.py](of_grid_dns.py), [of_hose3d.py](of_hose3d.py), [of_lip_vof.py](of_lip_vof.py)) gives full 3D hose/gyroid physics, discrete straw/grid wakes, and air–water exit-lip wetting directly on CPU without training data. **PhysicsNeMo** would only make sense if we were running hundreds of parameterized 3D OpenFOAM nozzle designs and wanted an interactive surrogate on NVIDIA GPUs to search the geometry space.
