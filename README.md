@@ -1,14 +1,16 @@
 # Garden hose laminar jet
 
-A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end** (11½ TPI, not pipe thread or BSP). The boltless, two-piece screw-together housing is 200 mm long with 87.6 mm fluted grip collars and an 8 mm exit, using matched smooth S-curves at both ends to expand, condition, and re-accelerate the flow into a clear, steady arc.
+A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end** (11½ TPI, not pipe thread or BSP). The boltless, two-piece screw-together housing is 199 mm long with 87.6 mm fluted grip collars and an 8 mm exit, using matched smooth S-curves at both ends to expand, condition, and re-accelerate the flow into a clear, steady arc.
 
-![Cutaway from female hose socket at left to 8 mm outlet at right](cutaway.png)
+![Cutaway from female hose socket at left through the orange annular distributor, green optional gyroid puck, aquarium foam, cocktail straws, and 45-degree beveled 8 mm outlet at right](cutaway.png)
 
-**Water moves left to right.** The 18 mm inlet expands smoothly along a compact 36 mm C2 S-curve hull into a 64 mm chamber. The orange curved annular distributor splits and guides the flow across the full cross-section, the green aquarium foam evens out remaining wakes, and the packed cocktail straws suppress sideways motion. After the retaining grid, the water has 12 mm to settle before a 62 mm quintic S-curve contraction to the 8 mm lip. The two shell halves thread directly together onto a 45° positive stop cone, and two black seals—a hose washer and a radial piston O-ring on the nozzle spigot—handle all sealing with zero metal fasteners.
+**Water moves left to right.** The 18 mm inlet expands smoothly along a compact 36 mm C2 S-curve hull into a 64 mm chamber. The orange curved annular distributor splits and guides the flow across the full cross-section, the optional green 9.5 mm gyroid puck shuttles flow sideways to calm bent-hose surges, the speckled teal aquarium foam (~10 mm, or 19 mm without the puck) evens out remaining wakes, and the packed cocktail straws suppress sideways motion. After the upgraded 2.3 mm (63%-open) retaining grid with its 1.8 mm outer rim blocker, the water has 12 mm to settle before a 62 mm quintic S-curve contraction to the 45°-beveled 8 mm lip. The two shell halves thread directly together onto a 45° positive stop cone, and two black seals—a hose washer and a radial piston O-ring on the nozzle spigot—handle all sealing with zero metal fasteners.
 
 > **Use a low-head water source, not a pressurized tap.** The printed thread is a mechanical interface, not a pressure rating. Start with an open bucket feeding a short garden hose by gravity. A partly closed faucet limits flow but does **not** limit static pressure if the foam or outlet blocks. Never cap the outlet, test with compressed air, or leave it unattended. Drain before opening. Not for drinking water.
 
-[See the internal flow simulation](simulation/README.md) ([Flow map](simulation/flow.png) · [Extended 3D/DNS/VOF studies](simulation/studies.png)) for the computed speed field, bent-hose & gyroid mixing tests, straw/grid wake DNS, nozzle-tip water detachment, and modeling limitations.
+[See the full flow simulations](simulation/README.md) ([baseline flow map](simulation/flow.png) · [4-panel campaign](simulation/studies.png)) for the computed speed field, passage flow splits, flow sweep, and modeling limitations.
+
+![Before and after fluid simulation showing the 9.5 mm gyroid puck, upgraded sleeve grid with outer blocker ring, and 45-degree beveled nozzle tip](simulation/improved_flow.png)
 
 ## Print the fit test first
 
@@ -18,7 +20,7 @@ If it binds, first confirm the thread standard and remove stray filament. Then i
 
 ## Parts for one jet
 
-![Exploded assembly of the four printed parts and four store-bought items in assembly order](exploded.png)
+![Exploded assembly of the five printed parts (one optional gyroid puck) and four store-bought items in assembly order](exploded.png)
 
 | Print | Bed orientation (as supplied) | Size / Filament* | Function |
 | --- | --- | --- | --- |
