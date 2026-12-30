@@ -332,48 +332,70 @@ module nozzle_cone() {
     // Recess the inner thread core 0.15 mm inside shell_r_min so the union with
     // trapezoidal_threaded_rod has zero coincident faces (zero degenerate facets).
     th_core_r = shell_r_min - 0.15;
-    // Collar sits above the 45-deg stop cone (z=19.4 -> r=33.0), stepping out
-    // cleanly at 45 deg after a 0.25 mm axial gap so base's flat rim never binds.
-    collar_z0 = joint_overlap + 0.25 + (shell_od_r - stop_mouth_r); // 21.65
-    collar_z1 = collar_z0 + 4.8;                                    // 26.45
-    // Curve inward right above the grip collar via a 2.8 mm C2 shoulder directly
-    // onto the slim 2.8 mm quintic wall (top surface when printed spigot-down -> 0 supports).
-    shoulder_h = 2.8;
+    // Drop straight onto the slim 2.8 mm quintic wall right behind a 1.1 mm
+    // stop rim (z=19.4..20.5 at r=33.0), eliminating the bulky external collar.
+    collar_z1 = joint_overlap + 1.1; // 20.5
+    shoulder_h = 2.0;
     outer_pts = [for (i = [0:steps]) let(
         t = i / steps, z = settle_h + nozzle_height * t,
         r_nom = contour(t, min(wall, lip + (wall - lip) * (tip_z - z) / bevel_h))[0],
         s_sh = min(1, max(0, (z - collar_z1) / shoulder_h)),
         b_sh = smooth5(s_sh),
-        r_col = z < collar_z1 ? shell_od_r : (1 - b_sh) * shell_od_r + b_sh * r_nom)
+        r_col = z < collar_z1 ? stop_mouth_r : (1 - b_sh) * stop_mouth_r + b_sh * r_nom)
         if (z > collar_z1) [r_col, z]];
 
-    difference() {
-        union() {
-            rotate_extrude(convexity = 8) polygon(concat(
-                [[flow_r, 0], [spigot_r - 0.5, 0], [spigot_r, 0.5],
-                 [spigot_r, oring_z0], [oring_root_r, oring_z0],
-                 [oring_root_r, oring_z1], [spigot_r, oring_top_z],
-                 [spigot_r, (noz_th_z0 - 0.15) - (th_core_r - spigot_r)],
-                 [th_core_r, noz_th_z0 - 0.15], [th_core_r, noz_th_z1 + 0.15],
-                 [shell_r_min, noz_th_z1 + 0.30], [shell_r_min, stop_z0],
-                 [stop_mouth_r, joint_overlap], [stop_mouth_r, joint_overlap + 0.25],
-                 [shell_od_r, collar_z0], [shell_od_r, collar_z1]],
-                outer_pts,
-                [[exit_r + lip, tip_z], [exit_r, tip_z]],
-                [for (i = [steps:-1:0]) contour(i / steps)]
+    // Six thin 2.2 mm pill-rounded axial grip fins (placed at 30..330 deg so Y=0
+    // cutaway views slice cleanly between fins). Rests 100% inside stop_mouth_r (0 overhangs).
+    fin_w = 2.2;
+    fin_r = stop_mouth_r - 0.25; // 32.75 mm (65.5 mm grip span, recessed 0.25 mm for clean CSG)
+    fin_z0 = joint_overlap + 0.55;
+    fin_z_elbow = 23.8;
+    fin_z1 = 33.6;
+    fin_steps = $preview ? 24 : 48;
+
+    union() {
+        rotate_extrude(convexity = 8) polygon(concat(
+            [[flow_r, 0], [spigot_r - 0.5, 0], [spigot_r, 0.5],
+             [spigot_r, oring_z0], [oring_root_r, oring_z0],
+             [oring_root_r, oring_z1], [spigot_r, oring_top_z],
+             [spigot_r, (noz_th_z0 - 0.15) - (th_core_r - spigot_r)],
+             [th_core_r, noz_th_z0 - 0.15], [th_core_r, noz_th_z1 + 0.15],
+             [shell_r_min, noz_th_z1 + 0.30], [shell_r_min, stop_z0],
+             [stop_mouth_r, joint_overlap], [stop_mouth_r, collar_z1]],
+            outer_pts,
+            [[exit_r + lip, tip_z], [exit_r, tip_z]],
+            [for (i = [steps:-1:0]) contour(i / steps)]
+        ));
+        // Coarse 45-deg male thread fused onto the solid thread barrel.
+        translate([0, 0, noz_th_z0])
+            difference() {
+                trapezoidal_threaded_rod(
+                    d = shell_d, l = noz_th_z1 - noz_th_z0, pitch = shell_pitch,
+                    thread_angle = 90, thread_depth = shell_depth,
+                    internal = false, blunt_start = true, bevel = false, anchor = BOTTOM);
+                translate([0, 0, -eps])
+                    cylinder(r = shell_r_min - 1.0, h = noz_th_z1 - noz_th_z0 + 2 * eps);
+            }
+        // Six low-mass finger-grip fins connecting the stop rim to the quintic shell.
+        intersection() {
+            rotate_extrude(convexity = 6) polygon(concat(
+                [for (i = [0:fin_steps]) let(
+                    u = i / fin_steps, z = fin_z0 + (fin_z1 - fin_z0) * u,
+                    s = max(0, (z - fin_z_elbow) / (fin_z1 - fin_z_elbow)),
+                    ro = (fin_r + 1.05) - 21.7 * (0.25 * s * s + 0.75 * s))
+                    [ro, z]],
+                [for (i = [fin_steps:-1:0]) let(
+                    u = i / fin_steps, z = fin_z0 + (fin_z1 - fin_z0) * u,
+                    ri = contour((z - settle_h) / nozzle_height, 1.2)[0])
+                    [ri, z]]
             ));
-            // Coarse 45-deg male thread fused onto the solid thread barrel.
-            translate([0, 0, noz_th_z0])
-                difference() {
-                    trapezoidal_threaded_rod(
-                        d = shell_d, l = noz_th_z1 - noz_th_z0, pitch = shell_pitch,
-                        thread_angle = 90, thread_depth = shell_depth,
-                        internal = false, blunt_start = true, bevel = false, anchor = BOTTOM);
-                    translate([0, 0, -eps])
-                        cylinder(r = shell_r_min - 1.0, h = noz_th_z1 - noz_th_z0 + 2 * eps);
-                }
+            translate([0, 0, fin_z0 - 0.5])
+                linear_extrude(height = fin_z1 - fin_z0 + 1.0, convexity = 8)
+                    for (a = [30, 90, 150]) rotate(a)
+                        hull() for (sx = [-1, 1])
+                            translate([sx * (fin_r - fin_w / 2), 0])
+                                circle(d = fin_w, $fn = 24);
         }
-        grip_flutes(shell_od_r, collar_z0 + 0.8, collar_z1 - 0.8);
     }
 }
 
