@@ -1,10 +1,10 @@
 # Garden hose laminar jet
 
-A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end** (11½ TPI, not pipe thread or BSP). The compact, boltless two-piece screw-together housing is **142 mm long** with **70.0 mm fluted grip collars** and an **8 mm exit** (`29%` shorter, `20%` narrower, and `49%` less filament than the original `199 × 88 mm` body), using matched smooth S-curves at both ends to expand, condition, and re-accelerate the flow into a clear, steady arc.
+A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end** (11½ TPI, not pipe thread or BSP). The compact, boltless two-piece screw-together housing is **142 mm long** with **70.0 mm fluted grip collars** and an **8 mm exit** (`29%` shorter, `20%` narrower, and `56%` less filament than the original `199 × 88 mm` body), using matched smooth S-curves at both ends to expand, condition, and re-accelerate the flow into a clear, steady arc.
 
 ![Cutaway from female hose socket at left through the orange annular distributor, green optional gyroid puck, aquarium foam, cocktail straws, and 45-degree beveled 8 mm outlet at right](cutaway.png)
 
-**Water moves left to right.** The 18 mm inlet expands smoothly along a compact 24 mm C2 S-curve hull into a 51.6 mm chamber (48 mm water bore). The orange curved annular distributor splits and guides the flow across the full cross-section, the optional green 7.5 mm gyroid puck shuttles flow sideways to calm bent-hose surges, the speckled teal aquarium foam (~8 mm, or 15 mm without the puck) evens out remaining wakes, and the packed 28 mm cocktail straws suppress sideways motion. After the upgraded 2.3 mm (63%-open) retaining grid with its 1.8 mm outer rim blocker, the water has 8 mm to settle before a 42 mm quintic S-curve contraction (36:1 area squeeze) to the 45°-beveled 8 mm lip. The two shell halves thread directly together onto a 45° positive stop cone, and two black seals—a hose washer and a radial piston O-ring on the nozzle spigot—handle all sealing with zero metal fasteners.
+**Water moves left to right.** The 18 mm inlet expands smoothly along a compact 24 mm C2 S-curve hull into a 51.6 mm chamber (48 mm water bore). The orange curved annular distributor splits and guides the flow across the full cross-section, the optional green 7.5 mm gyroid puck shuttles flow sideways to calm bent-hose surges, the speckled teal aquarium foam (~8 mm, or 15 mm without the puck) evens out remaining wakes, and the packed 28 mm cocktail straws suppress sideways motion. After the upgraded 2.3 mm (63%-open) retaining grid with its 1.8 mm outer rim blocker, the water has 8 mm to settle before a slim-walled 42 mm quintic S-curve contraction (36:1 area squeeze) to the 45°-beveled 8 mm lip. The two shell halves thread directly together onto a 45° positive stop cone, and two black seals—a hose washer and a radial piston O-ring on the nozzle spigot—handle all sealing with zero metal fasteners.
 
 > **Use a low-head water source, not a pressurized tap.** The printed thread is a mechanical interface, not a pressure rating. Start with an open bucket feeding a short garden hose by gravity. A partly closed faucet limits flow but does **not** limit static pressure if the foam or outlet blocks. Never cap the outlet, test with compressed air, or leave it unattended. Drain before opening. Not for drinking water.
 
@@ -27,13 +27,13 @@ If it binds, first confirm the thread standard and remove stray filament. Then i
 | Print | Bed orientation (as supplied) | Size / Filament* | Function |
 | --- | --- | --- | --- |
 | [fit_test.stl](prints/fit_test.stl) | Base down, threads up | 38 × 15.6 mm / 9.1 cm³ | Print first to dial in hose thread fit |
-| [base.stl](prints/base.stl) | Joint mouth down, socket up | 70.0 × 114.2 mm / 74.4 cm³ | Hose inlet, 24 mm S-curve hull, smooth O-ring bore, female shell threads |
+| [base.stl](prints/base.stl) | Joint mouth down, socket up | 70.0 × 110.7 mm / 65.8 cm³ | Hose inlet, 24 mm S-curve hull, smooth O-ring bore, female shell threads |
 | [annular.stl](prints/annular.stl) | Wide ribbed face down, noses up | 51.0 × 30.8 mm / 6.1 cm³ | Matched 24 mm S-curve annular flow distributor |
 | [gyroid.stl](prints/gyroid.stl) | Flat face down *(optional)* | 51.0 × 7.5 mm / 5.0 cm³ | Optional 7.5 mm Sheet-Gyroid pre-mixer puck (pairs with ~8 mm foam in same base) |
 | [sleeve.stl](prints/sleeve.stl) | Grid down | 51.0 × 29.2 mm / 7.8 cm³ | 48 mm cartridge for **28 mm** straws (2.3 mm / 62.9%-open grid + outer wall-gap ring) |
-| [nozzle.stl](prints/nozzle.stl) | Spigot down, tip up | 70.0 × 50.4 mm / 44.7 cm³ | Male shell threads, radial O-ring groove, 42 mm quintic nozzle to 45°-beveled 8 mm lip |
+| [nozzle.stl](prints/nozzle.stl) | Spigot down, tip up | 70.0 × 50.4 mm / 34.0 cm³ | Male shell threads, radial O-ring groove, slim 2.8 mm-wall quintic nozzle to 45°-beveled 8 mm lip |
 
-*\*PrusaSlicer estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports (`138.0 cm³` total for all five jet parts).*
+*\*PrusaSlicer estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports (`118.7 cm³` total for all five jet parts).*
 
 Also gather (zero bolts or nuts required):
 

@@ -48,7 +48,7 @@ eps = 0.05;
 chamber_r = 25.8;
 insert_r = chamber_r - insert_gap;
 flow_r = 24;
-wall = 3.4;
+wall = 2.8;
 
 // Screw-together joint (nozzle = male, base = female, both print joint-down).
 // Radial piston seal: standard 54 ID x 3 CS O-ring in 27.5..29.9 mm gland (20% squeeze).
@@ -61,15 +61,15 @@ shell_od_r = 35.0;       // 70.0 mm fluted grip collar
 seal_bore_r = 29.9;      // smooth female cylinder inside base
 spigot_r = 29.65;        // 0.25 mm radial slip clearance on male nose
 oring_root_r = 27.5;     // 55.0 mm groove floor (1.9% stretch on 54x3 O-ring)
-oring_z0 = 1.4;          // flat groove bottom (inward step, zero overhang)
-oring_z1 = 4.8;          // end of groove floor; 45-deg top flare ends at 6.95
+oring_z0 = 1.2;          // flat groove bottom (inward step, zero overhang)
+oring_z1 = 4.5;          // end of groove floor; 45-deg top flare ends at 6.65
 oring_top_z = oring_z1 + (spigot_r - oring_root_r);
-noz_th_z0 = 9.0;         // male thread start (2.5 full turns = 10 mm)
-noz_th_z1 = 19.0;
-stop_z0 = noz_th_z1 + 0.8; // 0.8 mm thread-runout relief before 45-deg stop cone
-stop_mouth_r = 33.7;     // outer radius of base's 45-deg mating mouth bevel
+noz_th_z0 = 7.2;         // male thread start (2.3 full turns = 9.2 mm)
+noz_th_z1 = 16.4;
+stop_z0 = noz_th_z1 + 0.6; // 0.6 mm thread-runout relief before 45-deg stop cone
+stop_mouth_r = 33.0;     // outer radius of base's 45-deg mating mouth bevel
 // Exact axial overlap where nozzle's 45-deg stop cone seats on base's mouth bevel:
-joint_overlap = stop_z0 + (stop_mouth_r - shell_r_min); // 22.9 mm
+joint_overlap = stop_z0 + (stop_mouth_r - shell_r_min); // 19.4 mm
 
 // Z increases from the joint mouth toward the hose in the base's PRINT frame.
 grid_h = 1.2;
@@ -167,13 +167,13 @@ module base_section() {
     fem_d = shell_d + shell_clearance;
     fem_r = fem_d / 2;
     fem_r_min = fem_r - shell_depth;
-    mouth_z = stop_mouth_r - fem_r_min;   // exact 45-deg mating mouth cone (2.85 mm)
-    th_end_z = 15.0;                      // ~12.65 mm female thread (>3 turns)
-    bore_z0 = th_end_z + (fem_r - seal_bore_r); // 45-deg lead into smooth seal bore (17.35)
-    bore_z1 = joint_overlap;              // top of smooth seal bore (22.9)
-    cham_z1 = bore_z1 + (seal_bore_r - chamber_r); // 45-deg transition to chamber_r (27.0)
-    collar_top_z = 22.0;
-    collar_taper_z = collar_top_z + (shell_od_r - body_r); // 45-deg outside step (27.8)
+    mouth_z = stop_mouth_r - fem_r_min;   // exact 45-deg mating mouth cone (2.15 mm)
+    th_end_z = 12.0;                      // ~10.35 mm female thread (>2.5 turns)
+    bore_z0 = th_end_z + (fem_r - seal_bore_r); // 45-deg lead into smooth seal bore (14.35)
+    bore_z1 = joint_overlap;              // top of smooth seal bore (19.4)
+    cham_z1 = bore_z1 + (seal_bore_r - chamber_r); // 45-deg transition to chamber_r (23.5)
+    collar_top_z = 17.6;
+    collar_taper_z = collar_top_z + (shell_od_r - body_r); // 45-deg outside step (24.0)
 
     outer_curve = [for (i = [0:hull_steps]) let(t = i / hull_steps)
         [body_r - (body_r - socket_r) * guide_f(t), expand_z + expand_h * t]];
@@ -332,16 +332,19 @@ module nozzle_cone() {
     // Recess the inner thread core 0.15 mm inside shell_r_min so the union with
     // trapezoidal_threaded_rod has zero coincident faces (zero degenerate facets).
     th_core_r = shell_r_min - 0.15;
-    // Collar sits above the 45-deg stop cone (z=22.9 -> r=33.7), stepping out
+    // Collar sits above the 45-deg stop cone (z=19.4 -> r=33.0), stepping out
     // cleanly at 45 deg after a 0.25 mm axial gap so base's flat rim never binds.
-    collar_z0 = joint_overlap + 0.25 + (shell_od_r - stop_mouth_r); // 24.45
-    collar_z1 = collar_z0 + 6.0;                                    // 30.45
-    // Blend the upward-facing collar top smoothly onto the quintic outer wall
-    // ahead of the 45-deg external tip bevel (zero overhang when printed spigot-down).
+    collar_z0 = joint_overlap + 0.25 + (shell_od_r - stop_mouth_r); // 21.65
+    collar_z1 = collar_z0 + 4.8;                                    // 26.45
+    // Curve inward right above the grip collar via a 2.8 mm C2 shoulder directly
+    // onto the slim 2.8 mm quintic wall (top surface when printed spigot-down -> 0 supports).
+    shoulder_h = 2.8;
     outer_pts = [for (i = [0:steps]) let(
         t = i / steps, z = settle_h + nozzle_height * t,
         r_nom = contour(t, min(wall, lip + (wall - lip) * (tip_z - z) / bevel_h))[0],
-        r_col = z < collar_z1 ? shell_od_r : max(r_nom, shell_od_r - 1.72 * (z - collar_z1)))
+        s_sh = min(1, max(0, (z - collar_z1) / shoulder_h)),
+        b_sh = smooth5(s_sh),
+        r_col = z < collar_z1 ? shell_od_r : (1 - b_sh) * shell_od_r + b_sh * r_nom)
         if (z > collar_z1) [r_col, z]];
 
     difference() {
@@ -397,8 +400,8 @@ module layout(explode = false) {
     gap = explode ? 12 : 0;
     g_step = (explode && use_gyroid) ? gap : 0;
     // Nozzle nose sits at z=0 in assembly coordinates; base overlaps down to z=-joint_overlap.
-    // Rotate base by 135 deg to match the exact centered meshing phase (aligns grip flutes too).
-    color("SteelBlue") translate([0, 0, joint_overlap]) rotate([180, 0, 135]) base_section();
+    // Rotate base by 67.5 deg to match the exact centered meshing phase (aligns grip flutes too).
+    color("SteelBlue") translate([0, 0, joint_overlap]) rotate([180, 0, 67.5]) base_section();
     color("DimGray") translate([0, 0, joint_overlap - seat_z - 3 - 3 * gap]) washer();
     shift = explode ? (plate_z - sleeve_z0) + guide_h + gap : 0;
     color("DarkOrange") translate([0, 0, shift - (plate_z - sleeve_z0)]) rotate([180, 0, 45]) annular_distributor();
