@@ -1,6 +1,6 @@
 // Garden hose laminar jet | millimetres | OpenSCAD + BOSL2
 // Low-head, open-discharge experiment. NOT a mains-pressure fitting.
-// Two-piece screw-together shell (zero bolts) + 36 mm matched C2 S-curve expansion.
+// Two-piece screw-together shell (zero bolts) + 24 mm matched C2 S-curve expansion.
 // Start with the dry fit_test. See README.md for hardware and water tests.
 include <BOSL2/std.scad>
 include <BOSL2/threading.scad>
@@ -23,21 +23,21 @@ shell_clearance = 0.50; // [0.2:0.05:0.9]
 /* [Conditioner] */
 // Radial running clearance of removable inserts
 insert_gap = 0.30; // [0.2:0.05:0.6]
-// Length of the matched C2 S-curve expansion (36 mm = 36.1 deg max overhang)
-expand_h = 36; // [30:2:48]
-// Uncompressed open-cell aquarium foam bay (20 -> 19 mm seated; fits 9.5 mm gyroid + ~10 mm foam)
-foam_thick = 20; // [10:1:35]
-// Split the 19 mm foam bay into a 9.5 mm gyroid pre-mixer puck + ~10 mm foam pad
+// Length of the matched C2 S-curve expansion (24 mm = 38.0 deg max overhang)
+expand_h = 24; // [20:2:40]
+// Uncompressed open-cell aquarium foam bay (16 -> 15 mm seated; fits 7.5 mm gyroid + ~8 mm foam)
+foam_thick = 16; // [10:1:30]
+// Split the 15 mm foam bay into a 7.5 mm gyroid pre-mixer puck + ~8 mm foam pad
 use_gyroid = true;
 // Length of the cut cocktail straws, not including the retaining grid
-cut_len = 45; // [35:1:65]
+cut_len = 28; // [22:1:55]
 // Square opening; must be smaller than the OUTSIDE diameter of one straw (2.3/0.60 = 62.9% open)
 grid_open = 2.3; // [1.2:0.1:3]
 
 /* [Jet] */
 exit_id = 8; // [6:0.5:14]
-// Length of contraction, excluding settling space and straight outlet
-nozzle_height = 62; // [55:1:85]
+// Length of contraction, excluding settling space and straight outlet (42 mm = 41.8 deg max overhang)
+nozzle_height = 42; // [38:1:75]
 // Radial flat edge thickness at the 45-deg beveled outlet
 lip = 0.25; // [0.2:0.05:1]
 
@@ -45,46 +45,46 @@ lip = 0.25; // [0.2:0.05:1]
 $fn = $preview ? 96 : 192;
 $slop = 0;  // Explicit clearance variables only; do not stack BOSL2 slop.
 eps = 0.05;
-chamber_r = 32;
+chamber_r = 25.8;
 insert_r = chamber_r - insert_gap;
-flow_r = 30;
-wall = 4.4;
+flow_r = 24;
+wall = 3.4;
 
 // Screw-together joint (nozzle = male, base = female, both print joint-down).
-// Radial piston seal: standard 66 ID x 3 CS O-ring in 33.8..36.2 mm gland (20% squeeze).
+// Radial piston seal: standard 54 ID x 3 CS O-ring in 27.5..29.9 mm gland (20% squeeze).
 // Coarse 45-deg flanks (thread_angle=90) and 45-deg stop/groove print support-free.
 shell_pitch = 4.0;
-shell_depth = 1.6;
-shell_d = 77.6;          // male major diameter (r_major=38.8, r_minor=37.2)
+shell_depth = 1.4;
+shell_d = 64.0;          // male major diameter (r_major=32.0, r_minor=30.6)
 shell_r_min = shell_d / 2 - shell_depth;
-shell_od_r = 43.8;       // 87.6 mm fluted grip collar
-seal_bore_r = 36.2;      // smooth female cylinder inside base
-spigot_r = 35.95;        // 0.25 mm radial slip clearance on male nose
-oring_root_r = 33.8;     // 67.6 mm groove floor (2.4% stretch on 66x3 O-ring)
+shell_od_r = 35.0;       // 70.0 mm fluted grip collar
+seal_bore_r = 29.9;      // smooth female cylinder inside base
+spigot_r = 29.65;        // 0.25 mm radial slip clearance on male nose
+oring_root_r = 27.5;     // 55.0 mm groove floor (1.9% stretch on 54x3 O-ring)
 oring_z0 = 1.4;          // flat groove bottom (inward step, zero overhang)
 oring_z1 = 4.8;          // end of groove floor; 45-deg top flare ends at 6.95
 oring_top_z = oring_z1 + (spigot_r - oring_root_r);
-noz_th_z0 = 10.2;        // male thread start (3 full turns = 12 mm)
-noz_th_z1 = 22.2;
+noz_th_z0 = 9.0;         // male thread start (2.5 full turns = 10 mm)
+noz_th_z1 = 19.0;
 stop_z0 = noz_th_z1 + 0.8; // 0.8 mm thread-runout relief before 45-deg stop cone
-stop_mouth_r = 41.5;     // outer radius of base's 45-deg mating mouth bevel
+stop_mouth_r = 33.7;     // outer radius of base's 45-deg mating mouth bevel
 // Exact axial overlap where nozzle's 45-deg stop cone seats on base's mouth bevel:
-joint_overlap = stop_z0 + (stop_mouth_r - shell_r_min); // 27.3 mm
+joint_overlap = stop_z0 + (stop_mouth_r - shell_r_min); // 22.9 mm
 
 // Z increases from the joint mouth toward the hose in the base's PRINT frame.
 grid_h = 1.2;
 grid_web = 0.60;
 grid_rim = 1.8;
-gyroid_h = 9.5;
-gyroid_cell = 11.0;
+gyroid_h = 7.5;
+gyroid_cell = 8.8;
 gyroid_iso = 0.36;
 straw_len = cut_len + grid_h;
 plate_h = 3;
 pad_h = foam_thick - 1;
 sleeve_z0 = joint_overlap;
 plate_z = sleeve_z0 + straw_len + pad_h;
-// 45-deg seating bevel transitions chamber_r (32) to flow_r (30), followed by
-// the matched C2 S-curve expansion (ramp=0.20, max slope 1.25 -> 36.1 deg at 36 mm).
+// 45-deg seating bevel transitions chamber_r (25.8) to flow_r (24), followed by
+// the matched C2 S-curve expansion (ramp=0.20, max slope 1.25 -> 38.0 deg at 24 mm).
 taper_z = plate_z + plate_h - insert_gap;
 expand_z = taper_z + chamber_r - flow_r;
 inlet_r = 9;
@@ -105,14 +105,14 @@ guide_vane_cap = 1.1;
 guide_hub_cap = 1.5;
 guide_h = guide_land + guide_hub_cap;
 guide_ri = [3.15, 6.10];
-guide_exits = [10.70, 19.75];
+guide_exits = [8.55, 15.80];
 guide_spoke = 1.0;
 guide_spoke_h = guide_z0 + 0.74 * expand_h;
 guide_spoke_cap = 1.2;
 guide_steps = $preview ? 28 : 64;
 guide_cap_steps = $preview ? 10 : 20;
 
-settle_h = 12;
+settle_h = 8;
 land_h = 0.4;
 exit_r = exit_id / 2;
 tip_z = settle_h + nozzle_height + land_h;
@@ -134,9 +134,9 @@ function guide_z(t) = guide_neck - expand_h * t;
 function hull_r(z) = flow_r - (flow_r - inlet_r) * guide_f(min(1, max(0, (z - guide_z0) / expand_h)));
 
 // Ergonomic grip flutes cut into the outer collars (zero overhangs, vertical).
-module grip_flutes(r_outer, z0, z1, count = 16, r_cut = 3.2) {
+module grip_flutes(r_outer, z0, z1, count = 16, r_cut = 2.8) {
     for (a = [0:360 / count:360 - 360 / count]) rotate([0, 0, a])
-        translate([r_outer + r_cut - 1.1, 0, z0])
+        translate([r_outer + r_cut - 0.95, 0, z0])
             cylinder(r = r_cut, h = z1 - z0, $fn = 32);
 }
 
@@ -167,13 +167,13 @@ module base_section() {
     fem_d = shell_d + shell_clearance;
     fem_r = fem_d / 2;
     fem_r_min = fem_r - shell_depth;
-    mouth_z = stop_mouth_r - fem_r_min;   // exact 45-deg mating mouth cone (~4.05 mm)
-    th_end_z = 18.0;                      // ~14 mm female thread (3.5 turns)
-    bore_z0 = th_end_z + (fem_r - seal_bore_r); // 45-deg lead into smooth seal bore (~20.85)
-    bore_z1 = joint_overlap;              // top of smooth seal bore (27.3)
-    cham_z1 = bore_z1 + (seal_bore_r - chamber_r); // 45-deg transition to chamber_r (31.5)
-    collar_top_z = 26.5;
-    collar_taper_z = collar_top_z + (shell_od_r - body_r); // 45-deg outside step (33.9)
+    mouth_z = stop_mouth_r - fem_r_min;   // exact 45-deg mating mouth cone (2.85 mm)
+    th_end_z = 15.0;                      // ~12.65 mm female thread (>3 turns)
+    bore_z0 = th_end_z + (fem_r - seal_bore_r); // 45-deg lead into smooth seal bore (17.35)
+    bore_z1 = joint_overlap;              // top of smooth seal bore (22.9)
+    cham_z1 = bore_z1 + (seal_bore_r - chamber_r); // 45-deg transition to chamber_r (27.0)
+    collar_top_z = 22.0;
+    collar_taper_z = collar_top_z + (shell_od_r - body_r); // 45-deg outside step (27.8)
 
     outer_curve = [for (i = [0:hull_steps]) let(t = i / hull_steps)
         [body_r - (body_r - socket_r) * guide_f(t), expand_z + expand_h * t]];
@@ -218,7 +218,7 @@ module annular_distributor() {
     // Print wide ribbed face down, narrow rounded noses up. Inlet vane radii
     // [3.15, 6.10] mm are shifted slightly inward for center-faster turbulent
     // hose flow, eliminating recirculation across all three curved passages.
-    hub_r = 3.6;
+    hub_r = 2.9;
     assert(guide_ri[0] - guide_wall / 2 - guide_tip_r >= 1.8 && guide_h < seat_z - plate_z,
            "Check guide inlet clearance");
     union() {
@@ -239,7 +239,7 @@ module annular_distributor() {
                 [for (k = [1:guide_cap_steps - 1]) let(th = 180 * (1 - k / guide_cap_steps))
                     [ri + guide_wall / 2 * cos(th), guide_land + guide_vane_cap * sin(th)]]));
         }
-        // Flush outer ring tucked completely behind flow_r=30 mm on the 45-deg
+        // Flush outer ring tucked completely behind flow_r=24 mm on the 45-deg
         // seating bevel (0.04 mm relief) for a zero-step outer water wall.
         seat_relief = 0.04;
         rim_c = insert_r + plate_h - seat_relief;
@@ -262,7 +262,7 @@ module annular_distributor() {
         spoke_cx = spoke_r_top + spoke_cr * (sin(spoke_ang) - 1) / cos(spoke_ang);
         spoke_cz = guide_spoke_h - spoke_cr;
         spoke_zt = spoke_cz + spoke_cr * sin(spoke_ang);
-        assert(spoke_cx > 10 && spoke_zt > guide_z0 + 0.20 * expand_h, "Check tall spoke corner");
+        assert(spoke_cx > 8.5 && spoke_zt > guide_z0 + 0.20 * expand_h, "Check tall spoke corner");
         intersection() {
             rotate_extrude(convexity = 6) polygon(concat(
                 [[0, 0], [spoke_base_r, 0], [spoke_base_r, rim_cz - 0.2]],
@@ -280,8 +280,8 @@ module annular_distributor() {
     }
 }
 
-// Optional 9.5 mm Sheet-Gyroid pre-mixer puck (~76% open porosity, ~1.0 mm walls).
-// Seats immediately downstream of annular.stl ahead of a ~10 mm sponge in the standard base.
+// Optional 7.5 mm Sheet-Gyroid pre-mixer puck (~76% open porosity, ~0.95 mm walls).
+// Seats immediately downstream of annular.stl ahead of an ~8 mm sponge in the standard base.
 function _gyroid_puck_field(x, y, z) =
     let(
         r = sqrt(x * x + y * y),
@@ -291,7 +291,7 @@ function _gyroid_puck_field(x, y, z) =
     max(min(g, flow_r - r), r - insert_r);
 
 module gyroid_puck() {
-    vox = $preview ? 1.5 : 0.85;
+    vox = $preview ? 1.3 : 0.72;
     bb = [[-insert_r - 1, -insert_r - 1, 0], [insert_r + 1, insert_r + 1, gyroid_h]];
     isosurface(
         function(x, y, z) _gyroid_puck_field(x, y, z),
@@ -332,15 +332,16 @@ module nozzle_cone() {
     // Recess the inner thread core 0.15 mm inside shell_r_min so the union with
     // trapezoidal_threaded_rod has zero coincident faces (zero degenerate facets).
     th_core_r = shell_r_min - 0.15;
-    // Collar sits above the 45-deg stop cone (z=27.3 -> r=41.5), stepping out
+    // Collar sits above the 45-deg stop cone (z=22.9 -> r=33.7), stepping out
     // cleanly at 45 deg after a 0.25 mm axial gap so base's flat rim never binds.
-    collar_z0 = joint_overlap + 0.25 + (shell_od_r - stop_mouth_r); // ~29.85
-    collar_z1 = collar_z0 + 8.0;                                    // ~37.85
-    // Blend the 45-deg collar top seamlessly onto the quintic outer wall.
+    collar_z0 = joint_overlap + 0.25 + (shell_od_r - stop_mouth_r); // 24.45
+    collar_z1 = collar_z0 + 6.0;                                    // 30.45
+    // Blend the upward-facing collar top smoothly onto the quintic outer wall
+    // ahead of the 45-deg external tip bevel (zero overhang when printed spigot-down).
     outer_pts = [for (i = [0:steps]) let(
         t = i / steps, z = settle_h + nozzle_height * t,
         r_nom = contour(t, min(wall, lip + (wall - lip) * (tip_z - z) / bevel_h))[0],
-        r_col = z < collar_z1 ? shell_od_r : max(r_nom, shell_od_r - (z - collar_z1)))
+        r_col = z < collar_z1 ? shell_od_r : max(r_nom, shell_od_r - 1.72 * (z - collar_z1)))
         if (z > collar_z1) [r_col, z]];
 
     difference() {
@@ -369,7 +370,7 @@ module nozzle_cone() {
                         cylinder(r = shell_r_min - 1.0, h = noz_th_z1 - noz_th_z0 + 2 * eps);
                 }
         }
-        grip_flutes(shell_od_r, collar_z0 + 1.0, collar_z1 - 1.0);
+        grip_flutes(shell_od_r, collar_z0 + 0.8, collar_z1 - 0.8);
     }
 }
 
@@ -387,17 +388,17 @@ module washer() {
     rotate_extrude() translate([8, 0]) square([4.5, 3]);
 }
 module seal(explode) {
-    // 66 mm ID x 3 mm CS radial O-ring (compressed to 2.4 mm radially when assembled).
+    // 54 mm ID x 3 mm CS radial O-ring (compressed to 2.4 mm radially when assembled).
     rotate_extrude() translate([oring_root_r + (explode ? 1.5 : 1.2), 0])
         scale(explode ? [1, 1] : [0.8, 1.25]) circle(d = 3, $fn = 48);
 }
 
 module layout(explode = false) {
-    gap = explode ? 14 : 0;
+    gap = explode ? 12 : 0;
     g_step = (explode && use_gyroid) ? gap : 0;
     // Nozzle nose sits at z=0 in assembly coordinates; base overlaps down to z=-joint_overlap.
-    // Rotate base by 315 deg to match the exact centered meshing phase (aligns grip flutes too).
-    color("SteelBlue") translate([0, 0, joint_overlap]) rotate([180, 0, 315]) base_section();
+    // Rotate base by 135 deg to match the exact centered meshing phase (aligns grip flutes too).
+    color("SteelBlue") translate([0, 0, joint_overlap]) rotate([180, 0, 135]) base_section();
     color("DimGray") translate([0, 0, joint_overlap - seat_z - 3 - 3 * gap]) washer();
     shift = explode ? (plate_z - sleeve_z0) + guide_h + gap : 0;
     color("DarkOrange") translate([0, 0, shift - (plate_z - sleeve_z0)]) rotate([180, 0, 45]) annular_distributor();
@@ -424,6 +425,6 @@ else if (PART == "assembly") layout();
 else if (PART == "exploded") layout(true);
 else if (PART == "section")  difference() {
     layout();
-    translate([-60, -60, -(base_h - joint_overlap) - 1]) cube([120, 60, base_h - joint_overlap + tip_z + 2]);
+    translate([-50, -50, -(base_h - joint_overlap) - 1]) cube([100, 50, base_h - joint_overlap + tip_z + 2]);
 }
 else assert(false, str("Unknown PART: ", PART));

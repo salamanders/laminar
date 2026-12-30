@@ -2,7 +2,7 @@
 
 [High-res flow map (PNG)](flow.png) · [Vector graphic (SVG)](flow.svg) · [9 solved cases](results.csv) · [Solver](flow.py) · [Fine turbulent field](fine.npz) · [Parabolic stress test](parab.npz) · [No-foam field](nofoam.npz)
 
-[Extended 4-panel CFD campaign (PNG)](studies.png) · [Vector (SVG)](studies.svg) · [Before & after flow map (PNG)](improved_flow.png) · [SVG](improved_flow.svg) · [Swirl & BL FEM](swirl_head.py) ([CSV](swirl_bl_results.csv) · [Bucket curve](bucket_head_results.csv)) · [Straw & Grid DNS](of_grid_dns.py) ([CSV](grid_dns_results.csv)) · [3D Hose & Gyroid TPMS](of_hose3d.py) ([CSV](hose3d_results.csv)) · [Sharp-VOF Exit Lip](of_lip_vof.py) ([CSV](lip_vof_results.csv))
+[Extended 4-panel CFD campaign (PNG)](studies.png) · [Vector (SVG)](studies.svg) · [Before & after flow map (PNG)](improved_flow.png) · [SVG](improved_flow.svg) · [Size-reduction study (PNG)](compact_study.png) · [SVG](compact_study.svg) · [Swirl & BL FEM](swirl_head.py) ([CSV](swirl_bl_results.csv) · [Bucket curve](bucket_head_results.csv)) · [Straw & Grid DNS](of_grid_dns.py) ([CSV](grid_dns_results.csv)) · [3D Hose & Gyroid TPMS](of_hose3d.py) ([CSV](hose3d_results.csv)) · [Sharp-VOF Exit Lip](of_lip_vof.py) ([CSV](lip_vof_results.csv)) · [Compactness Study](compact_study.py) ([FEM CSV](compact_fem_results.csv) · [DNS CSV](compact_dns_results.csv) · [3D CSV](compact_hose3d_results.csv))
 
 ![Steady axisymmetric CFD of the S-curve garden hose laminar jet at 6 L/min](flow.png)
 
@@ -104,6 +104,24 @@ Axisymmetric 5° wedge geometric sharp-VOF (`OpenFOAM interIsoFoam`, `~28 µm` r
 - **Swirl suppression:** Verified `99.84%` angular-momentum flux conservation across an inviscid 56.25:1 contraction (`7.5×` azimuthal spin-up). With the 4-spoke distributor, `19 mm` foam, and `45 mm` straws active, axisymmetric inlet swirl up to `S_in = 0.25` is attenuated to **`< 0.001%`** at the `8 mm` lip.
 - **Gravity-bucket height & sponge insensitivity:** A **10× tighter sponge** (`K = 10⁻⁸` vs `10⁻⁷ m²`) shifts nozzle Δp at `6 L/min` by only `+81 Pa` and changes gravity-bucket flow at `0.40 m` head by **`< 1.5%`** (`6.90` vs `6.99 L/min` on a `1.5 m` `5/8″` hose; `6.0 L/min` occurs near `~0.31 m` head on a `1.5 m` hose or `~0.35 m` on a `3.0 m` hose). Hose length (`1.5 m` vs `3.0 m`) affects flow rate **6× more** than sponge density.
 
+### 5. Length & width compactness study — 20%-narrower Mini-Jet ([compact_study.py](compact_study.py) → [compact_hose3d_results.csv](compact_hose3d_results.csv), [compact_dns_results.csv](compact_dns_results.csv), [compact_fem_results.csv](compact_fem_results.csv))
+
+![Compactness and size-reduction CFD comparison](compact_study.png)
+
+37 parameterized simulations across the axisymmetric `12 µm` wall-graded swirl FEM (`21` cases), transient discrete-straw/grid `pimpleFoam` DNS (`6` wedges), and full-3D `90°` twisted garden-hose + Sheet-Gyroid `simpleFoam` RANS (`10` cases, `140k–220k` cells) identified the current **`141.7 × 70.0 mm` (`flow_r = 24 mm`) Mini-Jet** sweet spot:
+
+| 3D Case | `flow_r` | `expand_h` | `gyroid` + `foam` | `cut_len` | `settle_h` | `nozzle_h` | Assembled `L × OD` | Sliced Filament | Post-straw `CV` (90°-hose skew) | DNS Exit `Tu` | Exit `δ*` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `3D_B0` (full-size) | `30 mm` | `36 mm` | `9.5 + 9.5 mm` | `45 mm` | `12 mm` | `62 mm` | `198.9 × 87.6 mm` | `270.6 cm³` | `5.49%` (`8.45%`) | `0.279%` | `97.6 µm` |
+| `3D_S2` (short straws) | `30 mm` | `36 mm` | `9.5 + 9.5 mm` | `22 mm` | `12 mm` | `62 mm` | `175.9 × 87.6 mm` | `~245 cm³` | `8.07%` (`11.51%`) | — | `97.6 µm` |
+| `3D_S3` (`14 mm` cliff) | `30 mm` | `36 mm` | `9.5 + 9.5 mm` | `14 mm` | `12 mm` | `62 mm` | `167.9 × 87.6 mm` | `~235 cm³` | **`11.86%` (`16.81%`)** | — | `97.6 µm` |
+| `3D_C1` (short `r=30`) | `30 mm` | `28 mm` | `7.5 + 7.5 mm` | `28 mm` | `8 mm` | `50 mm` | `153.4 × 82.0 mm` | `~161 cm³` | `8.54%` (`10.31%`) | `0.001%` | `89.7 µm` |
+| **`3D_W2` (Mini-Jet)** | **`24 mm`** | **`24 mm`** | **`7.5 + 7.5 mm`** | **`28 mm`** | **`8 mm`** | **`42 mm`** | **`141.7 × 70.0 mm`** | **`138.0 cm³ (−49%)`** | **`2.84%` (`6.52%`)** | **`0.036%`** | **`87.5 µm`** |
+| `3D_W3` (`-30%` limit) | `21 mm` | `19 mm` | `7.0 + 7.0 mm` | `20 mm` | `7 mm` | `36 mm` | `120.4 × 64.0 mm` | `~105 cm³` | `4.18%` (`3.78%`) | **`0.175% (5×)`** | `85.2 µm` |
+
+- **Why `-20%` bore width (`flow_r = 24 mm`, `36:1` contraction) improves internal 3D uniformity:** Expanding the `18 mm` hose into a `48 mm` bore requires only a `7.1×` area expansion (vs `11.1×` at `60 mm`), and `1.56×` higher superficial speed through the `7.5 mm` Sheet-Gyroid, `7.5 mm` sponge, and `28 mm` straws provides the same self-leveling axial Δp as `44 mm` straws in the `60 mm` bore—cutting post-straw `CV` in half (`5.49% → 2.84%`) with `< 0.3 cm` difference in required gravity-bucket head (`~29.6–29.9 cm` at `6 L/min` on a `1.5 m` hose, even with `6×` denser `K = 1.5 × 10⁻⁸ m²` foam).
+- **Physical floors discovered:** Cutting `3.36 mm` ID straws below `~20 mm` (`L_e ≈ 0.05 Re d ≈ 20 mm`) causes 90°-hose quadrant skew to double (`16.8%` at `14 mm`); shortening `settle_h` below `8 mm` (`5 mm` in `DNS_S5`) increases unmerged straw-jet `CV` entering the contraction by `50%` (`23.0% → 34.7%`); and narrowing to `-30%` (`flow_r = 21 mm`, `2.04×` internal speed) triggers `5×` higher unsteady grid-wake `Tu` (`0.036% → 0.175%`) and incipient contraction-shoulder wall separation (`τ_wall,min = −0.07` to `−0.11 Pa`).
+
 ### Reproduce extended studies
 
 Requires Python 3 (`numpy`, `scipy`, `scikit-image`), OpenFOAM (`pimpleFoam`, `simpleFoam`, `interIsoFoam`), Gmsh, and `rsvg-convert`:
@@ -114,6 +132,9 @@ python3 of_grid_dns.py --workers 4
 python3 of_hose3d.py --workers 4
 python3 of_lip_vof.py --workers 4
 python3 plot_studies.py
+python3 plot_improved.py
+python3 compact_study.py
+python3 plot_compact.py
 ```
 
 ## Evaluating NVIDIA PhysicsNeMo vs. other fluid dynamics tools
