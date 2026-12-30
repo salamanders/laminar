@@ -332,10 +332,10 @@ module nozzle_cone() {
     // Recess the inner thread core 0.15 mm inside shell_r_min so the union with
     // trapezoidal_threaded_rod has zero coincident faces (zero degenerate facets).
     th_core_r = shell_r_min - 0.15;
-    // Drop straight onto the slim 2.8 mm quintic wall right behind a 1.1 mm
-    // stop rim (z=19.4..20.5 at r=33.0), eliminating the bulky external collar.
-    collar_z1 = joint_overlap + 1.1; // 20.5
-    shoulder_h = 2.0;
+    // Drop smoothly onto the slim 2.8 mm quintic wall right behind a 0.8 mm
+    // stop rim (z=19.4..20.2 at r=33.0), keeping every layer purely concentric.
+    collar_z1 = joint_overlap + 0.8; // 20.2
+    shoulder_h = 1.8;
     outer_pts = [for (i = [0:steps]) let(
         t = i / steps, z = settle_h + nozzle_height * t,
         r_nom = contour(t, min(wall, lip + (wall - lip) * (tip_z - z) / bevel_h))[0],
@@ -343,15 +343,6 @@ module nozzle_cone() {
         b_sh = smooth5(s_sh),
         r_col = z < collar_z1 ? stop_mouth_r : (1 - b_sh) * stop_mouth_r + b_sh * r_nom)
         if (z > collar_z1) [r_col, z]];
-
-    // Six thin 2.2 mm pill-rounded axial grip fins (placed at 30..330 deg so Y=0
-    // cutaway views slice cleanly between fins). Rests 100% inside stop_mouth_r (0 overhangs).
-    fin_w = 2.2;
-    fin_r = stop_mouth_r - 0.25; // 32.75 mm (65.5 mm grip span, recessed 0.25 mm for clean CSG)
-    fin_z0 = joint_overlap + 0.55;
-    fin_z_elbow = 23.8;
-    fin_z1 = 33.6;
-    fin_steps = $preview ? 24 : 48;
 
     union() {
         rotate_extrude(convexity = 8) polygon(concat(
@@ -376,26 +367,6 @@ module nozzle_cone() {
                 translate([0, 0, -eps])
                     cylinder(r = shell_r_min - 1.0, h = noz_th_z1 - noz_th_z0 + 2 * eps);
             }
-        // Six low-mass finger-grip fins connecting the stop rim to the quintic shell.
-        intersection() {
-            rotate_extrude(convexity = 6) polygon(concat(
-                [for (i = [0:fin_steps]) let(
-                    u = i / fin_steps, z = fin_z0 + (fin_z1 - fin_z0) * u,
-                    s = max(0, (z - fin_z_elbow) / (fin_z1 - fin_z_elbow)),
-                    ro = (fin_r + 1.05) - 21.7 * (0.25 * s * s + 0.75 * s))
-                    [ro, z]],
-                [for (i = [fin_steps:-1:0]) let(
-                    u = i / fin_steps, z = fin_z0 + (fin_z1 - fin_z0) * u,
-                    ri = contour((z - settle_h) / nozzle_height, 1.2)[0])
-                    [ri, z]]
-            ));
-            translate([0, 0, fin_z0 - 0.5])
-                linear_extrude(height = fin_z1 - fin_z0 + 1.0, convexity = 8)
-                    for (a = [30, 90, 150]) rotate(a)
-                        hull() for (sx = [-1, 1])
-                            translate([sx * (fin_r - fin_w / 2), 0])
-                                circle(d = fin_w, $fn = 24);
-        }
     }
 }
 

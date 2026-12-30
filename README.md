@@ -1,6 +1,6 @@
 # Garden hose laminar jet
 
-A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end** (11½ TPI, not pipe thread or BSP). The compact, boltless two-piece screw-together housing is **142 mm long** with a **70.0 mm fluted base collar**, **six thin nozzle grip fins**, and an **8 mm exit** (`29%` shorter, `20%` narrower, and `59%` less filament than the original `199 × 88 mm` body), using matched smooth S-curves at both ends to expand, condition, and re-accelerate the flow into a clear, steady arc.
+A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end** (11½ TPI, not pipe thread or BSP). The compact, boltless two-piece screw-together housing is **142 mm long** with a **70.0 mm fluted base collar** and an **8 mm exit** (`29%` shorter, `20%` narrower, and `59%` less filament than the original `199 × 88 mm` body), using matched smooth S-curves at both ends to expand, condition, and re-accelerate the flow into a clear, steady arc.
 
 ![Cutaway from female hose socket at left through the orange annular distributor, green optional gyroid puck, aquarium foam, cocktail straws, and 45-degree beveled 8 mm outlet at right](cutaway.png)
 
@@ -31,9 +31,9 @@ If it binds, first confirm the thread standard and remove stray filament. Then i
 | [annular.stl](prints/annular.stl) | Wide ribbed face down, noses up | 51.0 × 30.8 mm / 6.1 cm³ | Matched 24 mm S-curve annular flow distributor |
 | [gyroid.stl](prints/gyroid.stl) | Flat face down *(optional)* | 51.0 × 7.5 mm / 5.0 cm³ | Optional 7.5 mm Sheet-Gyroid pre-mixer puck (pairs with ~8 mm foam in same base) |
 | [sleeve.stl](prints/sleeve.stl) | Grid down | 51.0 × 29.2 mm / 7.8 cm³ | 48 mm cartridge for **28 mm** straws (2.3 mm / 62.9%-open grid + outer wall-gap ring) |
-| [nozzle.stl](prints/nozzle.stl) | Spigot down, tip up | 66.0 × 50.4 mm / 27.5 cm³ | Male shell threads, O-ring groove, 6 thin grip fins, slim 2.8 mm-wall quintic nozzle to 45°-beveled 8 mm lip |
+| [nozzle.stl](prints/nozzle.stl) | Spigot down, tip up | 66.0 × 50.4 mm / 26.0 cm³ | Male shell threads, radial O-ring groove, smooth 2.8 mm-wall quintic nozzle to 45°-beveled 8 mm lip |
 
-*\*PrusaSlicer estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports (`112.2 cm³` total for all five jet parts).*
+*\*PrusaSlicer estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports (`110.7 cm³` total for all five jet parts).*
 
 Also gather (zero bolts or nuts required):
 
@@ -63,20 +63,20 @@ Because turbulent garden-hose flow moves faster near the pipe center, the inlet 
 | --- | --- |
 | Material | Dry PETG |
 | Nozzle diameter | 0.4 mm |
-| Layer height | 0.16 mm (0.20 mm first layer) |
+| Layer height | 0.16 mm (0.20 mm first layer; optional 0.10–0.12 mm on final 12 mm of nozzle tip) |
 | Extrusion width | 0.45 mm nominal, Arachne variable widths |
 | Perimeters | 5 |
 | Solid layers | 6 top, 6 bottom |
 | Infill | 25% gyroid |
 | Supports | **None** |
-| Seam position | Aligned, not random |
+| Seam position | Aligned (or Scarf joint seam), never Random |
 | Elephant's foot compensation | 0.15–0.20 mm if calibrated for your printer |
 
 Prioritize consistent, watertight extrusion over speed. Print both housing halves joint-down as supplied. The coarse threads (4 mm pitch) and flared O-ring groove use 45° slopes so the joint prints without supports. Allow enough cooling time for the small final layers of the nozzle tip and hub dome.
 
 Trim any elephant's foot from the inserts and clear stray strings from the housing threads and smooth seal bore. Test-thread `nozzle.stl` into `base.stl` dry before inserting the O-ring. If the threads bind, increase `shell_clearance` in [laminar.scad](laminar.scad) by 0.1 mm and reprint `base.stl`. Handle `annular.stl` by its outer rim or ribs, not the thin inlet noses.
 
-For the jet itself, the last few millimetres of the nozzle bore and the exit edge matter most. Remove any Z-seam blobs or strings. If needed, lightly wet-lap the **flat end face** on fine paper over glass—keep the rim square and crisp without rounding or countersinking the bore—then rinse thoroughly.
+For the jet itself, normal horizontal `0.16 mm` layer rings sit inside the slow wall boundary layer and don't need full-cone sanding—only **the last ~10 mm of the vertical Z-seam** and **the sharp 8 mm exit edge** matter. Knock down any inner Z-seam ridge near the throat with rolled 600-grit wet/dry paper, and lightly wet-lap the **flat end face** on fine paper over glass—keeping the inner 8 mm edge square and burr-free without rounding or countersinking the bore—then rinse thoroughly.
 
 ### Pack and assemble
 
@@ -84,7 +84,7 @@ For the jet itself, the last few millimetres of the nozzle bore and the exit edg
 2. Place the rinsed 16 mm foam disk (or ~8 mm foam disk topped with [gyroid.stl](prints/gyroid.stl)) on the open end of the straws, then place [annular.stl](prints/annular.stl) **wide ribbed face down against the gyroid/foam, narrow rounded noses pointing up**.
 3. Slide the inverted [base.stl](prints/base.stl) down over the stack, hold the retaining grid in place, and flip the assembly upright. The annular ring seats on the 45° bevel and the **retaining grid now faces the nozzle**, resting just behind the smooth O-ring seal bore.
 4. Roll the **54 × 3 mm O-ring** into the spigot groove on [nozzle.stl](prints/nozzle.stl), wet it with clean water (or a dab of food-grade silicone grease), and wipe the smooth female seal bore in [base.stl](prints/base.stl) clean.
-5. Thread [nozzle.stl](prints/nozzle.stl) smoothly into [base.stl](prints/base.stl) by hand using the six rounded nozzle grip fins and fluted base collar until the 45° stop cone seats firmly (compressing the foam by ~1 mm without crushing the straws). Never force cross-threaded plastic. Seat the hose washer, thread onto the hose by hand, and support the housing independently of the hose.
+5. Thread [nozzle.stl](prints/nozzle.stl) smoothly into [base.stl](prints/base.stl) by hand until the 45° stop cone seats firmly (compressing the foam by ~1 mm without crushing the straws). Never force cross-threaded plastic. Seat the hose washer, thread onto the hose by hand, and support the housing independently of the hose.
 
 ## First water test
 
