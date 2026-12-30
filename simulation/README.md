@@ -108,7 +108,7 @@ Axisymmetric 5° wedge geometric sharp-VOF (`OpenFOAM interIsoFoam`, `~28 µm` r
 
 ![Compactness and size-reduction CFD comparison](compact_study.png)
 
-37 parameterized simulations across the axisymmetric `12 µm` wall-graded swirl FEM (`21` cases), transient discrete-straw/grid `pimpleFoam` DNS (`6` wedges), and full-3D `90°` twisted garden-hose + Sheet-Gyroid `simpleFoam` RANS (`10` cases, `140k–220k` cells) identified the current **`141.7 × 70.0 mm` (`flow_r = 24 mm`) Mini-Jet** sweet spot:
+37 parameterized simulations across the axisymmetric `12 µm` wall-graded swirl FEM (`21` cases), transient discrete-straw/grid `pimpleFoam` DNS (`6` wedges), and full-3D `90°` twisted garden-hose + Sheet-Gyroid `simpleFoam` RANS (`10` cases, `140k–220k` cells) identified the current **`141.7 × 67.0 mm` (`flow_r = 24 mm`) Mini-Jet** sweet spot:
 
 | 3D Case | `flow_r` | `expand_h` | `gyroid` + `foam` | `cut_len` | `settle_h` | `nozzle_h` | Assembled `L × OD` | Sliced Filament | Post-straw `CV` (90°-hose skew) | DNS Exit `Tu` | Exit `δ*` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -116,7 +116,7 @@ Axisymmetric 5° wedge geometric sharp-VOF (`OpenFOAM interIsoFoam`, `~28 µm` r
 | `3D_S2` (short straws) | `30 mm` | `36 mm` | `9.5 + 9.5 mm` | `22 mm` | `12 mm` | `62 mm` | `175.9 × 87.6 mm` | `~245 cm³` | `8.07%` (`11.51%`) | — | `97.6 µm` |
 | `3D_S3` (`14 mm` cliff) | `30 mm` | `36 mm` | `9.5 + 9.5 mm` | `14 mm` | `12 mm` | `62 mm` | `167.9 × 87.6 mm` | `~235 cm³` | **`11.86%` (`16.81%`)** | — | `97.6 µm` |
 | `3D_C1` (short `r=30`) | `30 mm` | `28 mm` | `7.5 + 7.5 mm` | `28 mm` | `8 mm` | `50 mm` | `153.4 × 82.0 mm` | `~161 cm³` | `8.54%` (`10.31%`) | `0.001%` | `89.7 µm` |
-| **`3D_W2` (Mini-Jet)** | **`24 mm`** | **`24 mm`** | **`7.5 + 7.5 mm`** | **`28 mm`** | **`8 mm`** | **`42 mm`** | **`141.7 × 70.0 mm`** | **`110.7 cm³ (−59%)`** | **`2.84%` (`6.52%`)** | **`0.036%`** | **`87.5 µm`** |
+| **`3D_W2` (Mini-Jet)** | **`24 mm`** | **`24 mm`** | **`7.5 + 7.5 mm`** | **`28 mm`** | **`8 mm`** | **`42 mm`** | **`141.7 × 67.0 mm`** | **`103.1 cm³ (−62%)`** | **`2.84%` (`6.52%`)** | **`0.036%`** | **`87.5 µm`** |
 | `3D_W3` (`-30%` limit) | `21 mm` | `19 mm` | `7.0 + 7.0 mm` | `20 mm` | `7 mm` | `36 mm` | `120.4 × 64.0 mm` | `~105 cm³` | `4.18%` (`3.78%`) | **`0.175% (5×)`** | `85.2 µm` |
 
 - **Why `-20%` bore width (`flow_r = 24 mm`, `36:1` contraction) improves internal 3D uniformity:** Expanding the `18 mm` hose into a `48 mm` bore requires only a `7.1×` area expansion (vs `11.1×` at `60 mm`), and `1.56×` higher superficial speed through the `7.5 mm` Sheet-Gyroid, `7.5 mm` sponge, and `28 mm` straws provides the same self-leveling axial Δp as `44 mm` straws in the `60 mm` bore—cutting post-straw `CV` in half (`5.49% → 2.84%`) with `< 0.3 cm` difference in required gravity-bucket head (`~29.6–29.9 cm` at `6 L/min` on a `1.5 m` hose, even with `6×` denser `K = 1.5 × 10⁻⁸ m²` foam).

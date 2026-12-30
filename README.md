@@ -1,10 +1,10 @@
 # Garden hose laminar jet
 
-A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end** (11½ TPI, not pipe thread or BSP). The compact, boltless two-piece screw-together housing is **142 mm long** with a **70.0 mm fluted base collar** and an **8 mm exit** (`29%` shorter, `20%` narrower, and `59%` less filament than the original `199 × 88 mm` body), using matched smooth S-curves at both ends to expand, condition, and re-accelerate the flow into a clear, steady arc.
+A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end** (11½ TPI, not pipe thread or BSP). The compact, boltless two-piece screw-together housing is **142 mm long** with a **67.0 mm fluted screw ring** over a **57.2 mm jar body** and an **8 mm exit** (`29%` shorter, `24%` narrower, and `62%` less filament than the original `199 × 88 mm` body), using matched smooth S-curves at both ends to expand, condition, and re-accelerate the flow into a clear, steady arc.
 
 ![Cutaway from female hose socket at left through the orange annular distributor, green optional gyroid puck, aquarium foam, cocktail straws, and 45-degree beveled 8 mm outlet at right](cutaway.png)
 
-**Water moves left to right.** The 18 mm inlet expands smoothly along a compact 24 mm C2 S-curve hull into a 51.6 mm chamber (48 mm water bore). The orange curved annular distributor splits and guides the flow across the full cross-section, the optional green 7.5 mm gyroid puck shuttles flow sideways to calm bent-hose surges, the speckled teal aquarium foam (~8 mm, or 15 mm without the puck) evens out remaining wakes, and the packed 28 mm cocktail straws suppress sideways motion. After the upgraded 2.3 mm (63%-open) retaining grid with its 1.8 mm outer rim blocker, the water has 8 mm to settle before a slim 2.8 mm-wall 42 mm quintic S-curve contraction (36:1 area squeeze) to the 45°-beveled 8 mm lip. The two shell halves thread directly together onto a 45° positive stop cone, and two black seals—a hose washer and a radial piston O-ring on the nozzle spigot—handle all sealing with zero metal fasteners.
+**Water moves left to right.** The 18 mm inlet expands smoothly along a compact 24 mm C2 S-curve hull into a 51.6 mm chamber (48 mm water bore). The orange curved annular distributor splits and guides the flow across the full cross-section, the optional green 7.5 mm gyroid puck shuttles flow sideways to calm bent-hose surges, the speckled teal aquarium foam (~8 mm, or 15 mm without the puck) evens out remaining wakes, and the packed 28 mm cocktail straws suppress sideways motion. Like a baby-bottle cap and nipple, [nozzle.stl](prints/nozzle.stl)'s fluted screw ring threads backward onto male threads right around the straight straw jar ([base.stl](prints/base.stl)), so the entire 42 mm quintic S-curve contraction (36:1 area squeeze) sits cleanly in front at a uniform 2.8 mm wall thickness all the way to the 45°-beveled 8 mm lip. Two black seals—a hose washer and a radial piston O-ring on the jar neck—handle all sealing with zero metal fasteners.
 
 > **Use a low-head water source, not a pressurized tap.** The printed thread is a mechanical interface, not a pressure rating. Start with an open bucket feeding a short garden hose by gravity. A partly closed faucet limits flow but does **not** limit static pressure if the foam or outlet blocks. Never cap the outlet, test with compressed air, or leave it unattended. Drain before opening. Not for drinking water.
 
@@ -27,17 +27,17 @@ If it binds, first confirm the thread standard and remove stray filament. Then i
 | Print | Bed orientation (as supplied) | Size / Filament* | Function |
 | --- | --- | --- | --- |
 | [fit_test.stl](prints/fit_test.stl) | Base down, threads up | 38 × 15.6 mm / 9.1 cm³ | Print first to dial in hose thread fit |
-| [base.stl](prints/base.stl) | Joint mouth down, socket up | 70.0 × 110.7 mm / 65.8 cm³ | Hose inlet, 24 mm S-curve hull, smooth O-ring bore, female shell threads |
+| [base.stl](prints/base.stl) | Jar mouth down, socket up | 64.0 × 86.8 mm / 52.9 cm³ | Hose inlet, 24 mm S-curve hull, straw jar with male threads & O-ring groove |
 | [annular.stl](prints/annular.stl) | Wide ribbed face down, noses up | 51.0 × 30.8 mm / 6.1 cm³ | Matched 24 mm S-curve annular flow distributor |
 | [gyroid.stl](prints/gyroid.stl) | Flat face down *(optional)* | 51.0 × 7.5 mm / 5.0 cm³ | Optional 7.5 mm Sheet-Gyroid pre-mixer puck (pairs with ~8 mm foam in same base) |
-| [sleeve.stl](prints/sleeve.stl) | Grid down | 51.0 × 29.2 mm / 7.8 cm³ | 48 mm cartridge for **28 mm** straws (2.3 mm / 62.9%-open grid + outer wall-gap ring) |
-| [nozzle.stl](prints/nozzle.stl) | Spigot down, tip up | 66.0 × 50.4 mm / 26.0 cm³ | Male shell threads, radial O-ring groove, smooth 2.8 mm-wall quintic nozzle to 45°-beveled 8 mm lip |
+| [sleeve.stl](prints/sleeve.stl) | Grid down | 51.0 × 29.2 mm / 7.6 cm³ | 48 mm cartridge for **28 mm** straws (2.3 mm / 62.9%-open grid + 45° outer bevel) |
+| [nozzle.stl](prints/nozzle.stl) | Screw ring down, tip up | 67.0 × 76.3 mm / 31.5 cm³ | Fluted female screw cap, O-ring seal bore, uniform 2.8 mm-wall quintic nozzle to 8 mm lip |
 
-*\*PrusaSlicer estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports (`110.7 cm³` total for all five jet parts).*
+*\*PrusaSlicer estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports (`103.1 cm³` total for all five jet parts, or `98.1 cm³` without the optional gyroid puck).*
 
 Also gather (zero bolts or nuts required):
 
-- One standard flat rubber garden-hose washer (~25 mm OD × 16 mm ID × 3 mm thick) and one soft **54 mm ID × 3 mm cross-section** metric O-ring (60 mm OD; sits in the 55.0 mm spigot groove inside the 59.8 mm smooth female bore for 20% nominal radial squeeze).
+- One standard flat rubber garden-hose washer (~25 mm OD × 16 mm ID × 3 mm thick) and one soft **56 mm ID × 3 mm cross-section** metric O-ring (62 mm OD; sits in the 56.8 mm jar-neck groove inside the 61.6 mm smooth female cap bore for 20% nominal radial squeeze).
 - Either one **52 mm diameter × 16 mm** disk of clean, freely draining open-cell aquarium filter foam (~20–30 PPI, compresses to 15 mm), **or** one **52 mm × 8–9 mm** foam disk paired with [gyroid.stl](prints/gyroid.stl) right after the distributor (pre-mixes bent-hose surges sideways with zero extra bucket height). No soap, abrasive pads, or loose fibres.
 - Straight, single-bore plastic cocktail straws, preferably **3–4 mm OD**—roughly 105–115 cut 28 mm pieces at 4 mm OD, or 185–200 pieces at 3 mm OD, plus spares. Avoid paper, solid stirrers, and corrugated bends. Confirm no straw end slips through the printed 2.3 mm grid.
 
@@ -74,7 +74,7 @@ Because turbulent garden-hose flow moves faster near the pipe center, the inlet 
 
 Prioritize consistent, watertight extrusion over speed. Print both housing halves joint-down as supplied. The coarse threads (4 mm pitch) and flared O-ring groove use 45° slopes so the joint prints without supports. Allow enough cooling time for the small final layers of the nozzle tip and hub dome.
 
-Trim any elephant's foot from the inserts and clear stray strings from the housing threads and smooth seal bore. Test-thread `nozzle.stl` into `base.stl` dry before inserting the O-ring. If the threads bind, increase `shell_clearance` in [laminar.scad](laminar.scad) by 0.1 mm and reprint `base.stl`. Handle `annular.stl` by its outer rim or ribs, not the thin inlet noses.
+Trim any elephant's foot from the inserts and clear stray strings from the housing threads and smooth seal bore. Test-thread `nozzle.stl` onto `base.stl` dry before inserting the O-ring. If the threads bind, increase `shell_clearance` in [laminar.scad](laminar.scad) by 0.1 mm and reprint `nozzle.stl`. Handle `annular.stl` by its outer rim or ribs, not the thin inlet noses.
 
 For the jet itself, normal horizontal `0.16 mm` layer rings sit inside the slow wall boundary layer and don't need full-cone sanding—only **the last ~10 mm of the vertical Z-seam** and **the sharp 8 mm exit edge** matter. Knock down any inner Z-seam ridge near the throat with rolled 600-grit wet/dry paper, and lightly wet-lap the **flat end face** on fine paper over glass—keeping the inner 8 mm edge square and burr-free without rounding or countersinking the bore—then rinse thoroughly.
 
@@ -82,9 +82,9 @@ For the jet itself, normal horizontal `0.16 mm` layer rings sit inside the slow 
 
 1. Set [sleeve.stl](prints/sleeve.stl) **grid down** on a flat table and fill it with square-cut 28 mm cocktail straws (~105–115 at 4 mm OD). Check both ends are open, tap the bundle level, and fill large edge gaps without crushing the straws (no glue). Straws should sit flush with the open rim.
 2. Place the rinsed 16 mm foam disk (or ~8 mm foam disk topped with [gyroid.stl](prints/gyroid.stl)) on the open end of the straws, then place [annular.stl](prints/annular.stl) **wide ribbed face down against the gyroid/foam, narrow rounded noses pointing up**.
-3. Slide the inverted [base.stl](prints/base.stl) down over the stack, hold the retaining grid in place, and flip the assembly upright. The annular ring seats on the 45° bevel and the **retaining grid now faces the nozzle**, resting just behind the smooth O-ring seal bore.
-4. Roll the **54 × 3 mm O-ring** into the spigot groove on [nozzle.stl](prints/nozzle.stl), wet it with clean water (or a dab of food-grade silicone grease), and wipe the smooth female seal bore in [base.stl](prints/base.stl) clean.
-5. Thread [nozzle.stl](prints/nozzle.stl) smoothly into [base.stl](prints/base.stl) by hand until the 45° stop cone seats firmly (compressing the foam by ~1 mm without crushing the straws). Never force cross-threaded plastic. Seat the hose washer, thread onto the hose by hand, and support the housing independently of the hose.
+3. Slide the inverted [base.stl](prints/base.stl) jar down over the stack, hold the retaining grid in place, and flip the assembly upright. The annular ring seats on the 45° bevel and the **45°-beveled retaining grid peeks ~4.5 mm above the jar rim** like a baby-bottle nipple insert, ready to mate flush with the nozzle cap's 45° ceiling.
+4. Roll the **56 × 3 mm O-ring** into the neck groove behind the male threads on [base.stl](prints/base.stl), wet it with clean water (or a dab of food-grade silicone grease), and wipe the smooth female seal bore inside [nozzle.stl](prints/nozzle.stl) clean.
+5. Thread [nozzle.stl](prints/nozzle.stl) smoothly down onto [base.stl](prints/base.stl) by hand using the fluted screw ring until the 45° stop cone seats firmly (compressing the foam by ~1 mm without crushing the straws). Never force cross-threaded plastic. Seat the hose washer, thread onto the hose by hand, and support the housing independently of the hose.
 
 ## First water test
 
@@ -95,7 +95,7 @@ For the jet itself, normal horizontal `0.16 mm` layer rings sit inside the slow 
 
 ## Editing and verification
 
-Open [laminar.scad](laminar.scad) with BOSL2 installed. `PART="section"`, `"assembly"`, and `"exploded"` are inspection views; choose any of `fit_test`, `base`, `annular`, `gyroid`, `sleeve`, or `nozzle`, render (F6), and export STL. `shell_clearance` adjusts the main housing threads on `base.stl`; `expand_h` adjusts the S-curve expansion length on `base.stl` and `annular.stl` together; `use_gyroid` toggles the 7.5 mm gyroid puck + 7.5 mm foam split in the assembly views; `cut_len` adjusts the base and sleeve; `foam_thick` adjusts the base; `grid_open` changes the sleeve; `exit_id` and `lip` change the nozzle.
+Open [laminar.scad](laminar.scad) with BOSL2 installed. `PART="section"`, `"assembly"`, and `"exploded"` are inspection views; choose any of `fit_test`, `base`, `annular`, `gyroid`, `sleeve`, or `nozzle`, render (F6), and export STL. `shell_clearance` adjusts the female cap threads on `nozzle.stl`; `expand_h` adjusts the S-curve expansion length on `base.stl` and `annular.stl` together; `use_gyroid` toggles the 7.5 mm gyroid puck + 7.5 mm foam split in the assembly views; `cut_len` adjusts the base and sleeve; `foam_thick` adjusts the base; `grid_open` changes the sleeve; `exit_id` and `lip` change the nozzle.
 
 ### Mesh check after any CAD edit
 

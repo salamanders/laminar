@@ -50,28 +50,34 @@ insert_r = chamber_r - insert_gap;
 flow_r = 24;
 wall = 2.8;
 
-// Screw-together joint (nozzle = male, base = female, both print joint-down).
-// Radial piston seal: standard 54 ID x 3 CS O-ring in 27.5..29.9 mm gland (20% squeeze).
+// Baby-bottle screw joint (base = male-threaded straw jar, nozzle = female screw cap + cone;
+// both print joint-down with zero supports).
+// Radial piston seal: standard 56 ID x 3 CS O-ring in 28.4..30.8 mm gland (20% squeeze).
 // Coarse 45-deg flanks (thread_angle=90) and 45-deg stop/groove print support-free.
+body_r = chamber_r + wall; // 28.6 mm (57.2 mm outer straw-jar barrel)
 shell_pitch = 4.0;
 shell_depth = 1.4;
-shell_d = 64.0;          // male major diameter (r_major=32.0, r_minor=30.6)
-shell_r_min = shell_d / 2 - shell_depth;
-shell_od_r = 35.0;       // 70.0 mm fluted grip collar
-seal_bore_r = 29.9;      // smooth female cylinder inside base
-spigot_r = 29.65;        // 0.25 mm radial slip clearance on male nose
-oring_root_r = 27.5;     // 55.0 mm groove floor (1.9% stretch on 54x3 O-ring)
-oring_z0 = 1.2;          // flat groove bottom (inward step, zero overhang)
-oring_z1 = 4.5;          // end of groove floor; 45-deg top flare ends at 6.65
+shell_r_min = body_r;                       // male thread root sits directly on jar barrel
+shell_d = 2 * (shell_r_min + shell_depth);  // 60.0 mm male major diameter (r_major=30.0)
+shell_od_r = 33.5;       // 67.0 mm fluted screw-ring OD on nozzle cap
+oring_root_r = 28.4;     // 56.8 mm groove floor on jar (1.4% stretch on 56x3 O-ring)
+seal_bore_r = 30.8;      // smooth female seal cylinder inside nozzle cap mouth
+spigot_r = 30.55;        // 0.25 mm radial slip clearance on jar seal lands
+base_th_z0 = 1.8;        // male thread near jar mouth (2.3 full turns = 9.2 mm)
+base_th_z1 = 11.0;
+oring_z0 = 14.0;         // O-ring groove floor behind threads (inward top step -> 0 overhang)
+oring_z1 = 17.3;         // 45-deg upper groove wall flares to spigot_r at 19.45
 oring_top_z = oring_z1 + (spigot_r - oring_root_r);
-noz_th_z0 = 7.2;         // male thread start (2.3 full turns = 9.2 mm)
-noz_th_z1 = 16.4;
-stop_z0 = noz_th_z1 + 0.6; // 0.6 mm thread-runout relief before 45-deg stop cone
-stop_mouth_r = 33.0;     // outer radius of base's 45-deg mating mouth bevel
-// Exact axial overlap where nozzle's 45-deg stop cone seats on base's mouth bevel:
-joint_overlap = stop_z0 + (stop_mouth_r - shell_r_min); // 19.4 mm
+stop_z0 = oring_top_z + 0.7; // 0.7 mm upper gland land before 45-deg stop cone (20.15)
+stop_mouth_r = 32.0;     // outer radius of 45-deg positive stop cone (stop_z1 = 21.60)
+stop_z1 = stop_z0 + (stop_mouth_r - spigot_r);
+noz_mouth_r = stop_mouth_r - 0.2; // 31.8 mm (leaves 0.2 mm face gap when cones seat)
+// Exact axial overlap (z_noz + z_base) where nozzle's 45-deg mouth seats on jar's stop cone:
+joint_overlap = noz_mouth_r + stop_z0 - spigot_r; // 21.4 mm
 
-// Z increases from the joint mouth toward the hose in the base's PRINT frame.
+// Z increases from the jar mouth toward the hose in base.stl's PRINT frame.
+// sleeve.stl protrudes 4.5 mm above the jar mouth like a baby-bottle nipple insert,
+// filling nozzle.stl's 45-deg internal cap transition flush to the 48 mm water bore.
 grid_h = 1.2;
 grid_web = 0.60;
 grid_rim = 1.8;
@@ -79,10 +85,11 @@ gyroid_h = 7.5;
 gyroid_cell = 8.8;
 gyroid_iso = 0.36;
 straw_len = cut_len + grid_h;
+sleeve_protrude = 4.5;
+sleeve_bevel = 1.35;
 plate_h = 3;
 pad_h = foam_thick - 1;
-sleeve_z0 = joint_overlap;
-plate_z = sleeve_z0 + straw_len + pad_h;
+plate_z = (straw_len - sleeve_protrude) + pad_h; // 39.7 mm inside jar
 // 45-deg seating bevel transitions chamber_r (25.8) to flow_r (24), followed by
 // the matched C2 S-curve expansion (ramp=0.20, max slope 1.25 -> 38.0 deg at 24 mm).
 taper_z = plate_z + plate_h - insert_gap;
@@ -93,7 +100,7 @@ seat_z = neck_z + 6;
 socket_r = 19;
 hose_major = 25.4 * 1.0625 + hose_clearance;
 hose_pitch = 25.4 / 11.5;
-base_h = seat_z + seat_depth;
+base_h = seat_z + seat_depth; // 86.8 mm
 
 // Matched annular distributor geometry (local z=0 at foam face, hose at +Z).
 guide_z0 = expand_z - plate_z;
@@ -115,15 +122,17 @@ guide_cap_steps = $preview ? 10 : 20;
 settle_h = 8;
 land_h = 0.4;
 exit_r = exit_id / 2;
-tip_z = settle_h + nozzle_height + land_h;
+sleeve_grid_z = joint_overlap + sleeve_protrude; // 25.9 mm in nozzle frame
+nozzle_z0 = sleeve_grid_z + settle_h;            // 33.9 mm start of quintic contraction
+tip_z = nozzle_z0 + nozzle_height + land_h;      // 76.3 mm nozzle height
 steps = $preview ? 48 : 128;
 
 assert(insert_r - flow_r >= 1.2 && insert_gap > 0, "Check cartridge rim and gap");
-assert(pad_h > 0 && straw_len > 0 && (!use_gyroid || pad_h - gyroid_h >= 4), "Invalid conditioner dimensions");
+assert(pad_h > 0 && straw_len > sleeve_protrude && (!use_gyroid || pad_h - gyroid_h >= 4), "Invalid conditioner dimensions");
 assert(exit_r > 0 && exit_r < flow_r && lip > 0 && lip < wall, "Check outlet");
 assert(nozzle_height >= 1.875 * (flow_r - exit_r), "Contraction exceeds 45 degrees");
 assert(expand_h >= 1.25 * (flow_r - inlet_r), "Expansion S-curve exceeds 45 degrees");
-assert(oring_root_r - flow_r >= 3.2, "Wall under O-ring groove too thin");
+assert(oring_root_r - chamber_r >= 2.4, "Wall under O-ring groove too thin");
 
 // Smooth C2 cubic-ramped S-curve (ramp=0.20 at each end, constant middle slope 1.25).
 // Zero slope and curvature at both ends, gentler overhang than a quintic.
@@ -133,10 +142,10 @@ function guide_df(t) = let(u = min(1, 5 * t, 5 * (1 - t))) 1.25 * u * u * (3 - 2
 function guide_z(t) = guide_neck - expand_h * t;
 function hull_r(z) = flow_r - (flow_r - inlet_r) * guide_f(min(1, max(0, (z - guide_z0) / expand_h)));
 
-// Ergonomic grip flutes cut into the outer collars (zero overhangs, vertical).
-module grip_flutes(r_outer, z0, z1, count = 16, r_cut = 2.8) {
+// Ergonomic grip flutes cut into the outer screw ring (zero overhangs, vertical).
+module grip_flutes(r_outer, z0, z1, count = 16, r_cut = 2.6, depth = 0.80) {
     for (a = [0:360 / count:360 - 360 / count]) rotate([0, 0, a])
-        translate([r_outer + r_cut - 0.95, 0, z0])
+        translate([r_outer + r_cut - depth, 0, z0])
             cylinder(r = r_cut, h = z1 - z0, $fn = 32);
 }
 
@@ -162,18 +171,13 @@ module fit_test() {
 }
 
 module base_section() {
-    body_r = chamber_r + wall;
     hull_steps = $preview ? 28 : 64;
-    fem_d = shell_d + shell_clearance;
-    fem_r = fem_d / 2;
-    fem_r_min = fem_r - shell_depth;
-    mouth_z = stop_mouth_r - fem_r_min;   // exact 45-deg mating mouth cone (2.15 mm)
-    th_end_z = 12.0;                      // ~10.35 mm female thread (>2.5 turns)
-    bore_z0 = th_end_z + (fem_r - seal_bore_r); // 45-deg lead into smooth seal bore (14.35)
-    bore_z1 = joint_overlap;              // top of smooth seal bore (19.4)
-    cham_z1 = bore_z1 + (seal_bore_r - chamber_r); // 45-deg transition to chamber_r (23.5)
-    collar_top_z = 17.6;
-    collar_taper_z = collar_top_z + (shell_od_r - body_r); // 45-deg outside step (24.0)
+    // Recess thread core 0.15 mm inside shell_r_min so union has zero coincident faces.
+    th_core_r = shell_r_min - 0.15;
+    ramp_z1 = base_th_z1 + 0.15 + (spigot_r - th_core_r); // 13.25 (45-deg ramp to seal land)
+    stop_top_z = stop_z1 + 0.6;                           // 22.20
+    stop_back_z = stop_top_z + (stop_mouth_r - body_r);   // 25.60 (back to 57.2 mm jar wall)
+    assert(taper_z > stop_back_z + 2, "Jar barrel too short for external thread/seal");
 
     outer_curve = [for (i = [0:hull_steps]) let(t = i / hull_steps)
         [body_r - (body_r - socket_r) * guide_f(t), expand_z + expand_h * t]];
@@ -181,26 +185,31 @@ module base_section() {
         [flow_r - (flow_r - inlet_r) * guide_f(t), expand_z + expand_h * t]];
 
     difference() {
-        rotate_extrude(convexity = 8) polygon(concat(
-            [[stop_mouth_r, 0], [shell_od_r - 0.8, 0], [shell_od_r, 0.8],
-             [shell_od_r, collar_top_z], [body_r, collar_taper_z]],
-            outer_curve,
-            [[socket_r, base_h - 0.8], [socket_r - 0.8, base_h], [inlet_r, base_h]],
-            inner_curve,
-            [[chamber_r, taper_z], [chamber_r, cham_z1],
-             [seal_bore_r, bore_z1], [seal_bore_r, bore_z0],
-             [fem_r_min, th_end_z], [fem_r_min, mouth_z]]
-        ));
-        // Coarse 45-deg female thread (blunt_start avoids cross-threading).
-        translate([0, 0, mouth_z - 0.5])
-            trapezoidal_threaded_rod(
-                d = fem_d, l = th_end_z - mouth_z + 0.5, pitch = shell_pitch,
-                thread_angle = 90, thread_depth = shell_depth,
-                internal = true, blunt_start = true, bevel = false, anchor = BOTTOM);
-        // Clean 45-deg lead-in cone at the top of the female thread (eliminates groove roof overhang).
-        translate([0, 0, th_end_z - 0.2])
-            cylinder(r1 = fem_r, r2 = seal_bore_r, h = bore_z0 - (th_end_z - 0.2) + eps);
-        grip_flutes(shell_od_r, 2.0, collar_top_z - 1.5);
+        union() {
+            rotate_extrude(convexity = 8) polygon(concat(
+                [[chamber_r, 0], [body_r - 0.4, 0], [body_r, 0.4],
+                 [body_r, base_th_z0 - 0.30], [th_core_r, base_th_z0 - 0.15],
+                 [th_core_r, base_th_z1 + 0.15], [spigot_r, ramp_z1],
+                 [spigot_r, oring_z0], [oring_root_r, oring_z0],
+                 [oring_root_r, oring_z1], [spigot_r, oring_top_z],
+                 [spigot_r, stop_z0], [stop_mouth_r, stop_z1],
+                 [stop_mouth_r, stop_top_z], [body_r, stop_back_z]],
+                outer_curve,
+                [[socket_r, base_h - 0.8], [socket_r - 0.8, base_h], [inlet_r, base_h]],
+                inner_curve,
+                [[chamber_r, taper_z]]
+            ));
+            // Coarse 45-deg male threads directly on the outside of the straw jar barrel.
+            translate([0, 0, base_th_z0])
+                difference() {
+                    trapezoidal_threaded_rod(
+                        d = shell_d, l = base_th_z1 - base_th_z0, pitch = shell_pitch,
+                        thread_angle = 90, thread_depth = shell_depth,
+                        internal = false, blunt_start = true, bevel = false, anchor = BOTTOM);
+                    translate([0, 0, -eps])
+                        cylinder(r = shell_r_min - 1.0, h = base_th_z1 - base_th_z0 + 2 * eps);
+                }
+        }
         translate([0, 0, seat_z]) hose_cut();
     }
 }
@@ -299,18 +308,22 @@ module gyroid_puck() {
 }
 
 // Print grid on the bed, then flip for use: grid faces the nozzle.
-// Solid 1.8 mm outer grid border blocks peripheral straw-packing bypass;
-// 2.3 mm openings / 0.60 mm ribs raise open area to 62.9% to halve wake wobble.
+// 45-deg outer grid bevel tucks flush into nozzle.stl's 45-deg internal cap transition;
+// solid 1.8 mm outer grid border blocks peripheral straw-packing bypass.
 module straw_sleeve() {
     pitch = grid_open + grid_web;
     n = ceil(flow_r / pitch);
+    r_grid_tip = insert_r - sleeve_bevel; // 24.15 mm at z=0
     union() {
-        rotate_extrude() translate([flow_r, 0]) square([insert_r - flow_r, straw_len]);
+        rotate_extrude() polygon([
+            [flow_r, 0], [r_grid_tip, 0], [insert_r, sleeve_bevel],
+            [insert_r, straw_len], [flow_r, straw_len]
+        ]);
         linear_extrude(height = grid_h, convexity = 8) intersection() {
-            circle(r = flow_r + 0.5);
+            circle(r = r_grid_tip - 0.03);
             union() {
                 difference() {
-                    circle(r = flow_r + 0.6);
+                    circle(r = r_grid_tip);
                     circle(r = flow_r - grid_rim);
                 }
                 for (a = [0, 90], i = [-n:n]) rotate(a) translate([(i + 0.5) * pitch, 0])
@@ -324,49 +337,50 @@ module straw_sleeve() {
 function smooth5(t) = t * t * t * (10 + t * (-15 + 6 * t));
 function contour(t, offset = 0) = [
     flow_r - (flow_r - exit_r) * smooth5(t) + offset,
-    settle_h + nozzle_height * t
+    nozzle_z0 + nozzle_height * t
 ];
 
 module nozzle_cone() {
+    // Baby-bottle screw cap + smooth 2.8 mm-wall quintic nipple (prints skirt-down, 0 supports).
     bevel_h = wall - lip; // 45-deg external bevel to crisp 0.25 mm exit rim
-    // Recess the inner thread core 0.15 mm inside shell_r_min so the union with
-    // trapezoidal_threaded_rod has zero coincident faces (zero degenerate facets).
-    th_core_r = shell_r_min - 0.15;
-    // Drop smoothly onto the slim 2.8 mm quintic wall right behind a 0.8 mm
-    // stop rim (z=19.4..20.2 at r=33.0), keeping every layer purely concentric.
-    collar_z1 = joint_overlap + 0.8; // 20.2
-    shoulder_h = 1.8;
-    outer_pts = [for (i = [0:steps]) let(
-        t = i / steps, z = settle_h + nozzle_height * t,
-        r_nom = contour(t, min(wall, lip + (wall - lip) * (tip_z - z) / bevel_h))[0],
-        s_sh = min(1, max(0, (z - collar_z1) / shoulder_h)),
-        b_sh = smooth5(s_sh),
-        r_col = z < collar_z1 ? stop_mouth_r : (1 - b_sh) * stop_mouth_r + b_sh * r_nom)
-        if (z > collar_z1) [r_col, z]];
+    fem_d = shell_d + shell_clearance;
+    fem_r = fem_d / 2;                   // 30.25
+    fem_r_min = fem_r - shell_depth;     // 28.85
+    bore_z0 = noz_mouth_r - seal_bore_r; // 1.00 (45-deg stop bevel at mouth)
+    bore_z1 = 8.40;                      // top of smooth O-ring seal bore
+    th_z0 = bore_z1 + (seal_bore_r - fem_r_min); // 10.35 (45-deg lead into female thread)
+    th_z1 = 21.40;                       // top of female thread core
+    ceil_z1 = th_z1 + (fem_r_min - flow_r);      // 26.25 (45-deg internal ceiling to flow_r)
+    cap_top_z = 20.60;                   // top of 67.0 mm fluted screw ring
+    cap_taper_z = cap_top_z + (shell_od_r - (flow_r + wall)); // 27.30 (45-deg step to 2.8 mm wall)
+    assert(cap_taper_z < nozzle_z0 - 1, "Screw ring encroaches on quintic curve");
 
-    union() {
+    outer_pts = [for (i = [0:steps]) let(
+        t = i / steps, z = nozzle_z0 + nozzle_height * t,
+        r_nom = contour(t, min(wall, lip + (wall - lip) * (tip_z - z) / bevel_h))[0])
+        [r_nom, z]];
+
+    difference() {
         rotate_extrude(convexity = 8) polygon(concat(
-            [[flow_r, 0], [spigot_r - 0.5, 0], [spigot_r, 0.5],
-             [spigot_r, oring_z0], [oring_root_r, oring_z0],
-             [oring_root_r, oring_z1], [spigot_r, oring_top_z],
-             [spigot_r, (noz_th_z0 - 0.15) - (th_core_r - spigot_r)],
-             [th_core_r, noz_th_z0 - 0.15], [th_core_r, noz_th_z1 + 0.15],
-             [shell_r_min, noz_th_z1 + 0.30], [shell_r_min, stop_z0],
-             [stop_mouth_r, joint_overlap], [stop_mouth_r, collar_z1]],
+            [[noz_mouth_r, 0], [shell_od_r - 0.8, 0], [shell_od_r, 0.8],
+             [shell_od_r, cap_top_z], [flow_r + wall, cap_taper_z]],
             outer_pts,
             [[exit_r + lip, tip_z], [exit_r, tip_z]],
-            [for (i = [steps:-1:0]) contour(i / steps)]
+            [for (i = [steps:-1:0]) contour(i / steps)],
+            [[flow_r, ceil_z1], [fem_r_min, th_z1], [fem_r_min, th_z0],
+             [seal_bore_r, bore_z1], [seal_bore_r, bore_z0]]
         ));
-        // Coarse 45-deg male thread fused onto the solid thread barrel.
-        translate([0, 0, noz_th_z0])
-            difference() {
+        // Coarse 45-deg female thread wrapping backward over the straw jar; top end
+        // tapers out cleanly at 45 deg just ahead of th_z1 (zero roof overhang, zero step).
+        intersection() {
+            translate([0, 0, bore_z1 + (seal_bore_r - fem_r) - 0.2])
                 trapezoidal_threaded_rod(
-                    d = shell_d, l = noz_th_z1 - noz_th_z0, pitch = shell_pitch,
+                    d = fem_d, l = th_z1 - (bore_z1 + (seal_bore_r - fem_r) - 0.2), pitch = shell_pitch,
                     thread_angle = 90, thread_depth = shell_depth,
-                    internal = false, blunt_start = true, bevel = false, anchor = BOTTOM);
-                translate([0, 0, -eps])
-                    cylinder(r = shell_r_min - 1.0, h = noz_th_z1 - noz_th_z0 + 2 * eps);
-            }
+                    internal = true, blunt_start = true, bevel = false, anchor = BOTTOM);
+            cylinder(r1 = th_z1 + fem_r_min - 0.10, r2 = 0, h = th_z1 + fem_r_min - 0.10);
+        }
+        grip_flutes(shell_od_r, 1.8, cap_top_z - 1.4);
     }
 }
 
@@ -384,7 +398,7 @@ module washer() {
     rotate_extrude() translate([8, 0]) square([4.5, 3]);
 }
 module seal(explode) {
-    // 54 mm ID x 3 mm CS radial O-ring (compressed to 2.4 mm radially when assembled).
+    // 56 mm ID x 3 mm CS radial O-ring (compressed to 2.4 mm radially when assembled).
     rotate_extrude() translate([oring_root_r + (explode ? 1.5 : 1.2), 0])
         scale(explode ? [1, 1] : [0.8, 1.25]) circle(d = 3, $fn = 48);
 }
@@ -392,22 +406,22 @@ module seal(explode) {
 module layout(explode = false) {
     gap = explode ? 12 : 0;
     g_step = (explode && use_gyroid) ? gap : 0;
-    // Nozzle nose sits at z=0 in assembly coordinates; base overlaps down to z=-joint_overlap.
-    // Rotate base by 67.5 deg to match the exact centered meshing phase (aligns grip flutes too).
-    color("SteelBlue") translate([0, 0, joint_overlap]) rotate([180, 0, 67.5]) base_section();
+    plate_world_z = joint_overlap - plate_z; // -18.3 mm
+    // Nozzle screw-cap mouth sits at z=0; straw jar telescopes up to z=+joint_overlap (21.4 mm).
+    color("SteelBlue") translate([0, 0, joint_overlap]) rotate([180, 0, 90]) base_section();
     color("DimGray") translate([0, 0, joint_overlap - seat_z - 3 - 3 * gap]) washer();
-    shift = explode ? (plate_z - sleeve_z0) + guide_h + gap : 0;
-    color("DarkOrange") translate([0, 0, shift - (plate_z - sleeve_z0)]) rotate([180, 0, 45]) annular_distributor();
+    shift = explode ? plate_z + guide_h + gap : 0;
+    color("DarkOrange") translate([0, 0, shift + plate_world_z]) rotate([180, 0, 45]) annular_distributor();
     if (use_gyroid) {
-        color("MediumSeaGreen") translate([0, 0, shift + gap - (plate_z - sleeve_z0)]) gyroid_puck();
-        color("CadetBlue") translate([0, 0, shift + gap + g_step + gyroid_h - (plate_z - sleeve_z0)])
+        color("MediumSeaGreen") translate([0, 0, shift + gap + plate_world_z]) gyroid_puck();
+        color("CadetBlue") translate([0, 0, shift + gap + g_step + gyroid_h + plate_world_z])
             cylinder(r = chamber_r, h = pad_h - gyroid_h);
     } else {
-        color("CadetBlue") translate([0, 0, shift + gap - (plate_z - sleeve_z0)]) cylinder(r = chamber_r, h = pad_h);
+        color("CadetBlue") translate([0, 0, shift + gap + plate_world_z]) cylinder(r = chamber_r, h = pad_h);
     }
-    color("Gold") translate([0, 0, shift + 2 * gap + g_step]) rotate([180, 0, 0]) straw_sleeve();
-    color("Ivory") translate([0, 0, shift + 2 * gap + g_step - straw_len]) example_straws();
-    color("DimGray") translate([0, 0, shift + 3 * gap + g_step + (oring_z0 + oring_z1) / 2]) seal(explode);
+    color("Gold") translate([0, 0, shift + 2 * gap + g_step + sleeve_grid_z]) rotate([180, 0, 0]) straw_sleeve();
+    color("Ivory") translate([0, 0, shift + 2 * gap + g_step + sleeve_grid_z - straw_len]) example_straws();
+    color("DimGray") translate([0, 0, shift + 3 * gap + g_step + joint_overlap - (oring_z0 + oring_z1) / 2]) seal(explode);
     color("LightSkyBlue") translate([0, 0, shift + 4 * gap + g_step]) nozzle_cone();
 }
 
