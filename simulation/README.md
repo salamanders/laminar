@@ -2,7 +2,7 @@
 
 [High-res flow map (PNG)](flow.png) · [Vector graphic (SVG)](flow.svg) · [9 solved cases](results.csv) · [Solver](flow.py) · [Fine turbulent field](fine.npz) · [Parabolic stress test](parab.npz) · [No-foam field](nofoam.npz)
 
-[Extended 4-panel CFD campaign (PNG)](studies.png) · [Vector (SVG)](studies.svg) · [Before & after flow map (PNG)](improved_flow.png) · [SVG](improved_flow.svg) · [Size-reduction study (PNG)](compact_study.png) · [SVG](compact_study.svg) · [Swirl & BL FEM](swirl_head.py) ([CSV](swirl_bl_results.csv) · [Bucket curve](bucket_head_results.csv)) · [Straw & Grid DNS](of_grid_dns.py) ([CSV](grid_dns_results.csv)) · [3D Hose & Gyroid TPMS](of_hose3d.py) ([CSV](hose3d_results.csv)) · [Sharp-VOF Exit Lip](of_lip_vof.py) ([CSV](lip_vof_results.csv)) · [Compactness Study](compact_study.py) ([FEM CSV](compact_fem_results.csv) · [DNS CSV](compact_dns_results.csv) · [3D CSV](compact_hose3d_results.csv))
+[Extended 4-panel CFD campaign (PNG)](studies.png) · [Vector (SVG)](studies.svg) · [Before & after flow map (PNG)](improved_flow.png) · [SVG](improved_flow.svg) · [Size-reduction study (PNG)](compact_study.png) · [SVG](compact_study.svg) · [Print-in-place unified study (PNG)](unified_study.png) · [SVG](unified_study.svg) · [Swirl & BL FEM](swirl_head.py) ([CSV](swirl_bl_results.csv) · [Bucket curve](bucket_head_results.csv)) · [Straw & Grid DNS](of_grid_dns.py) ([CSV](grid_dns_results.csv)) · [3D Hose & Gyroid TPMS](of_hose3d.py) ([CSV](hose3d_results.csv)) · [Sharp-VOF Exit Lip](of_lip_vof.py) ([CSV](lip_vof_results.csv)) · [Compactness Study](compact_study.py) ([FEM CSV](compact_fem_results.csv) · [DNS CSV](compact_dns_results.csv) · [3D CSV](compact_hose3d_results.csv)) · [Unified Print-in-Place Study](unified_study.py) ([DNS CSV](unified_dns_results.csv) · [3D CSV](unified_hose3d_results.csv) · [Slicer CSV](unified_slicer_results.csv))
 
 ![Steady axisymmetric CFD of the S-curve garden hose laminar jet at 6 L/min](flow.png)
 
@@ -122,9 +122,29 @@ Axisymmetric 5° wedge geometric sharp-VOF (`OpenFOAM interIsoFoam`, `~28 µm` r
 - **Why `-20%` bore width (`flow_r = 24 mm`, `36:1` contraction) improves internal 3D uniformity:** Expanding the `18 mm` hose into a `48 mm` bore requires only a `7.1×` area expansion (vs `11.1×` at `60 mm`), and `1.56×` higher superficial speed through the `7.5 mm` Sheet-Gyroid, `7.5 mm` sponge, and `28 mm` straws provides the same self-leveling axial Δp as `44 mm` straws in the `60 mm` bore—cutting post-straw `CV` in half (`5.49% → 2.84%`) with `< 0.3 cm` difference in required gravity-bucket head (`~29.6–29.9 cm` at `6 L/min` on a `1.5 m` hose, even with `6×` denser `K = 1.5 × 10⁻⁸ m²` foam).
 - **Physical floors discovered:** Cutting `3.36 mm` ID straws below `~20 mm` (`L_e ≈ 0.05 Re d ≈ 20 mm`) causes 90°-hose quadrant skew to double (`16.8%` at `14 mm`); shortening `settle_h` below `8 mm` (`5 mm` in `DNS_S5`) increases unmerged straw-jet `CV` entering the contraction by `50%` (`23.0% → 34.7%`); and narrowing to `-30%` (`flow_r = 21 mm`, `2.04×` internal speed) triggers `5×` higher unsteady grid-wake `Tu` (`0.036% → 0.175%`) and incipient contraction-shoulder wall separation (`τ_wall,min = −0.07` to `−0.11 Pa`).
 
+### 6. 1-Piece Print-in-Place Unified FDM study ([unified_study.py](unified_study.py) → [unified_hose3d_results.csv](unified_hose3d_results.csv), [unified_dns_results.csv](unified_dns_results.csv), [unified_slicer_results.csv](unified_slicer_results.csv))
+
+![1-piece print-in-place unified laminar jet CFD and PrusaSlicer comparison](unified_study.png)
+
+Evaluates replacing all store-bought internal media (25 PPI aquarium sponge, 109 cut cocktail straws, downstream retaining grid, 56×3 mm radial O-ring, and housing screw threads) with a single monolithic upright FDM print (`PART="unified"` → [../prints/unified.stl](../prints/unified.stl), printed female-hose-end down on a `47 mm` bed-anchor foot with a `45°` conical hose seat, `45°` radial trash strainer, `45°` cathedral-arch distributor leading edges, `45°`-launched phase-continuous graded Sheet-Gyroid, gridless shared-wall hexagonal honeycomb, settling chamber, and `42 mm` quintic `36:1` contraction):
+
+| 3D Case (`6 L/min`, 90° twisted hose) | FDM Nozzle | `L × OD` (mm) | Strainer + Dist | Graded Sheet-Gyroid | Hex Tubes (`d_flat`, `L`, `φ`) | Throat-to-lip `Δp` | Gravity Bucket (`1.5 m` hose) | Settling `CV` (`90°`-hose skew) | DNS Pre-cone `CV` (Exit `Tu`) |
+| --- | :---: | :---: | :---: | :---: | :---: | ---: | ---: | ---: | ---: |
+| `3D_M0_modular_mini` (5-pc + sponge/straws) | `0.4 mm` | `141.7 × 67.0` | `0` + `1` | `7.5 mm` (`8.8 mm`) + `7.5 mm` foam | `3.36 mm`, `28 mm`, `59.0%` (+grid) | `2,144.9 Pa` | `28.0 cm` | `4.26%` (`6.51%`) | `35.28%` (`0.1645%`) |
+| `3D_U1_all_gyroid_04noz` (no distributor) | `0.4 mm` | `138.8 × 53.6` | `1` + **`0`** | `16 mm` (`9.2 → 5.4 mm`) | `3.20 mm`, `28 mm`, `74.0%` | `2,519.6 Pa` | `31.8 cm` | **`6.09%`** (`1.18%`) | `25.05%` (`0.0017%`) |
+| `3D_U2_dist_gyr_04noz_142` (short `0.4`) | `0.4 mm` | `138.8 × 53.6` | `1` + `1` | `16 mm` (`8.5 → 5.4 mm`) | `3.20 mm`, `28 mm`, `74.0%` | `2,336.5 Pa` | `29.9 cm` | `4.42%` (`4.98%`) | `25.05%` (`0.0017%`) |
+| **`3D_U3_dist_gyr_04noz_154` (selected `0.4`)** | **`0.4 mm`** | **`150.8 × 53.6`** | **`1` + `1`** | **`20 mm` (`8.5 → 5.2 mm`)** | **`3.00 mm`, `35 mm`, `74.3%`** | **`2,356.3 Pa`** | **`30.1 cm`** | **`5.13%` (`1.88%`)** | **`19.45%` (`0.0011%`)** |
+| `3D_U4_dist_gyr_03noz_146` (fine `0.3`) | `0.3 mm` | `142.8 × 53.6` | `1` + `1` | `17 mm` (`8.0 → 4.4 mm`) | `2.60 mm`, `31 mm`, `77.2%` | `2,507.4 Pa` | `31.7 cm` | `5.66%` (`3.43%`) | `20.35%` (`0.1112%`) |
+| `3D_U5_dist_gyr_02noz_142` (ultra `0.2`) | `0.2 mm` | `138.8 × 53.6` | `1` + `1` | `16 mm` (`7.6 → 3.8 mm`) | `2.20 mm`, `28 mm`, `80.6%` | `2,402.1 Pa` | `30.6 cm` | **`4.11%` (`1.58%`)** | **`16.00%` (`0.0413%`)** |
+| `3D_U6_04noz_nostrainer` (strainer check) | `0.4 mm` | `150.8 × 53.6` | **`0`** + `1` | `20 mm` (`8.5 → 5.2 mm`) | `3.00 mm`, `35 mm`, `74.3%` | `2,179.8 Pa` | `28.3 cm` | `5.11%` (`2.29%`) | `19.45%` (`0.0011%`) |
+
+- **Why gridless shared-wall hex honeycombs outperform round straws + retaining grid in wake DNS:** For a regular hexagon of flat-to-flat inner width $d_{\text{flat}}$ and shared single-extrusion wall $w_{\text{wall}}$, hydraulic diameter is $D_h = d_{\text{flat}}$, laminar duct Poiseuille constant is $29.63$ (vs $32.0$ circular), and open porosity reaches $\phi = (d_{\text{flat}}/(d_{\text{flat}}+w_{\text{wall}}))^2 = 74.0\text{–}80.6\%$ (vs $59.0\%$ for packed round straws), with **zero** downstream retaining grid needed because all hex walls fuse monolithically to the outer shell. Eliminating the retaining grid reduces pre-contraction wake `CV` from `35.28%` (`DNS_M0_modular`) to **`19.45–25.05%`** even on a stock `0.4 mm` extruder nozzle (`0.52 mm` walls) and drops exit axial `Tu` to **`0.0011–0.0017%`**.
+- **Why the fused 3-passage curved distributor remains essential (`3D_U2/U3` vs `3D_U1`):** Without the curved radial divider cones (`3D_U1`), the `18 mm` axial throat jet over-penetrates the center of the gyroid (`settle_cv = 6.09%` vs `4.42%`, `+38%` radial non-uniformity, `+183 Pa` extra loss). Retaining the fused distributor + `+11 mm` conditioning length on a stock `0.4 mm` nozzle (`3D_U3` → production [../prints/unified.stl](../prints/unified.stl) at `152.4 × 53.6 mm`) cuts `90°`-hose azimuthal quadrant skew to **`1.88%`** (`3.5×` lower than modular `6.51%`), with the built-in throat trash strainer costing only `+176.5 Pa` (`+1.8 cm` bucket height, `3D_U3` vs `3D_U6`).
+- **Quality vs. print-time sweet spot:** Calibrated identically against the 5-part Modular Mini-Jet (`12.88 h` generic unprofiled PrusaSlicer CLI = `~5.4 h` on a `2.4×` modern Input-Shaper / CoreXY printer), `0.4 mm` Unified prints in **`~7.5–8.5 h`** (`17.6–20.4 h` slow bed-slinger), whereas `0.3 mm` (`0.12 mm` layers) jumps to `~12.6 h` (`30.1 h` raw) and `0.2 mm` (`0.10 mm` layers) jumps to `~21.1 h` (`50.6 h` raw)—making `0.4 mm` the clear quality-per-hour optimum (`unified_fdm_nozzle` remains tunable to `0.3` or `0.2` in [../laminar.scad](../laminar.scad)).
+
 ### Reproduce extended studies
 
-Requires Python 3 (`numpy`, `scipy`, `scikit-image`), OpenFOAM (`pimpleFoam`, `simpleFoam`, `interIsoFoam`), Gmsh, and `rsvg-convert`:
+Requires Python 3 (`numpy`, `scipy`, `scikit-image`), OpenFOAM (`pimpleFoam`, `simpleFoam`, `interIsoFoam`), Gmsh, PrusaSlicer CLI, and `rsvg-convert`:
 
 ```sh
 python3 swirl_head.py
@@ -135,6 +155,8 @@ python3 plot_studies.py
 python3 plot_improved.py
 python3 compact_study.py
 python3 plot_compact.py
+python3 unified_study.py --workers 4
+python3 plot_unified.py
 ```
 
 ## Evaluating NVIDIA PhysicsNeMo vs. other fluid dynamics tools

@@ -1,0 +1,5 @@
+slicer_case,fdm_nozzle_mm,layer_height_mm,filament_cm3,print_time_str,print_hours,total_retracts,retracts_per_layer
+S_04mm_142,0.4,0.16,87.9,17h 33m 21s,17.55,55207,64.05
+S_04mm_153,0.4,0.16,100.2,20h 24m 40s,20.4,66715,71.66
+S_03mm_146,0.3,0.12,88.1,1d 6h 7m 51s,30.12,86174,72.84
+S_02mm_142,0.2,0.1,80.3,2d 2h 35m 59s,50.58,148879,107.88

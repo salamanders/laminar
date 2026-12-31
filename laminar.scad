@@ -8,7 +8,7 @@ include <BOSL2/isosurface.scad>
 
 /* [View or print] */
 // Single parts are bed-oriented. Views show water moving from -Z to +Z.
-PART = "section"; // [section,assembly,exploded,fit_test,base,annular,gyroid,sleeve,nozzle]
+PART = "section"; // [section,assembly,exploded,fit_test,base,annular,gyroid,sleeve,nozzle,unified,unified_section]
 
 /* [US 3/4-11.5 garden hose] */
 // Extra DIAMETER, not radius. Adjust on fit_test, never by scaling the STL.
@@ -40,6 +40,10 @@ exit_id = 8; // [6:0.5:14]
 nozzle_height = 42; // [38:1:75]
 // Radial flat edge thickness at the 45-deg beveled outlet
 lip = 0.25; // [0.2:0.05:1]
+
+/* [Unified 1-piece print-in-place] */
+// Extruder nozzle target for PART="unified" (0.4 mm recommended balance of stream quality & print time)
+unified_fdm_nozzle = 0.4; // [0.2:0.1:0.4]
 
 /* [Hidden] */
 $fn = $preview ? 96 : 192;
@@ -425,15 +429,241 @@ module layout(explode = false) {
     color("LightSkyBlue") translate([0, 0, shift + 4 * gap + g_step]) nozzle_cone();
 }
 
-if      (PART == "base")     base_section();
-else if (PART == "fit_test") fit_test();
-else if (PART == "annular")  annular_distributor();
-else if (PART == "gyroid")   gyroid_puck();
-else if (PART == "sleeve")   straw_sleeve();
-else if (PART == "nozzle")   nozzle_cone();
-else if (PART == "assembly") layout();
-else if (PART == "exploded") layout(true);
-else if (PART == "section")  difference() {
+// ============================================================================
+// 1-Piece Print-in-Place Unified Laminar Jet (PART = "unified")
+// Prints upright (female hose end on build plate z=0, 8 mm exit tip at top)
+// with zero supports and zero store-bought internal parts (optional hose washer only):
+//   - 47 mm bed-anchor foot + female US 3/4-11.5 NH hose socket + 45-deg cone seat
+//   - Built-in 45-deg radial trash strainer inside the 18 mm throat
+//   - Fused 3-passage C2 S-curve annular distributor with 45-deg cathedral-arch leading edges
+//   - Phase-continuous graded coarse-to-dense Sheet-Gyroid morphing at <=45 deg into hex pads
+//   - Gridless shared-wall hexagonal honeycomb ("printed straws", continuous Arachne toolpath)
+//   - Settling chamber + 42 mm quintic 36:1 contraction to 45-deg beveled 8 mm exit lip
+// ============================================================================
+u_hex_w    = unified_fdm_nozzle <= 0.23 ? 0.26 : (unified_fdm_nozzle <= 0.33 ? 0.36 : 0.52);
+u_hex_d    = unified_fdm_nozzle <= 0.23 ? 2.20 : (unified_fdm_nozzle <= 0.33 ? 2.60 : 3.00);
+u_gyr_c0   = unified_fdm_nozzle <= 0.23 ? 7.6  : (unified_fdm_nozzle <= 0.33 ? 8.0  : 8.5);
+u_gyr_c1   = unified_fdm_nozzle <= 0.23 ? 3.8  : (unified_fdm_nozzle <= 0.33 ? 4.3  : 4.8);
+u_gyr_h    = unified_fdm_nozzle <= 0.23 ? 16.0 : (unified_fdm_nozzle <= 0.33 ? 18.0 : 20.0);
+u_hex_h    = unified_fdm_nozzle <= 0.23 ? 28.0 : (unified_fdm_nozzle <= 0.33 ? 31.0 : 35.0);
+u_settle_h = unified_fdm_nozzle <= 0.23 ? 8.5  : (unified_fdm_nozzle <= 0.33 ? 9.0  : 10.0);
+u_outer_r  = flow_r + wall; // 26.8 mm (53.6 mm OD — 20% slimmer than screw-collar modular shell)
+u_cone_r0  = hose_major / 2 + 0.10;
+u_cone_z1  = seat_depth + (u_cone_r0 - inlet_r);
+u_exp_z0   = max(21.0, u_cone_z1 + 3.5);
+u_exp_z1   = u_exp_z0 + expand_h;
+u_gyr_z0   = u_exp_z1;
+u_gyr_z1   = u_gyr_z0 + u_gyr_h;
+u_hex_z0   = u_gyr_z1;
+u_hex_z1   = u_hex_z0 + u_hex_h;
+u_noz_z0   = u_hex_z1 + u_settle_h;
+u_tip_z    = u_noz_z0 + nozzle_height + land_h;
+
+// Monotonic 45-deg bottom taper (slope 1.15 > |dg/dz|_max) launches every gyroid sheet directly
+// off the solid distributor rings, spokes, and outer shell with zero detached islands or pinch vertices.
+function _unified_gyroid_field(x, y, z, gh) =
+    let(
+        r = sqrt(x * x + y * y),
+        s = min(1, max(0, z / gh)),
+        k_xy = 360 / (0.5 * (u_gyr_c0 + u_gyr_c1)),
+        kz0 = 0.76 * (360 / u_gyr_c0),
+        kz1 = 0.76 * (360 / u_gyr_c1),
+        pz = 35 + z * (kz0 + 0.5 * (kz1 - kz0) * s),
+        d_dist = min([
+            max(0, r - 2.95),
+            max(0, abs(r - guide_exits[0]) - 0.54),
+            max(0, abs(r - guide_exits[1]) - 0.54),
+            max(0, (flow_r - 0.05) - r),
+            max(0, min(abs(x), abs(y)) - 0.48)
+        ]),
+        bot_taper = max(0, (d_dist + 0.15) - z) * 1.15,
+        top_rim = max(0, r - (flow_r - u_hex_w - 0.20)) * max(0, z - (gh - 1.5)) * 1.25,
+        g_gyr = abs(sin(k_xy * x) * cos(k_xy * y) + sin(k_xy * y) * cos(pz) + sin(pz) * cos(k_xy * x))
+                - (0.38 + 0.07 * s + top_rim) + bot_taper,
+        // Solid 1.0 mm anchor ring [flow_r + 0.25 .. flow_r + 1.25] sits completely inside the 2.8 mm outer wall
+        // (> 0.85 mm voxel size so 100% continuous, and > 0.25 mm past flow_r so zero r=24 micro-bubbles!)
+        rad_clip = max(min(g_gyr, (flow_r + 0.25) - r), r - (flow_r + 1.25))
+    )
+    max(rad_clip, -0.35 - z, z - (gh + 0.10));
+
+module unified_jet() {
+    e_steps = $preview ? 24 : 48;
+    n_steps = $preview ? 48 : 96;
+    bevel_h = wall - lip;
+    hub_r0 = 0.85;
+    hub_r1 = 2.90;
+    foot_r = 23.5; // 47.0 mm wide bed-anchor flange prevents tall-print wobble without a brim
+    foot_top_z = 1.8 + (foot_r - socket_r); // 6.3 mm (45-deg taper into 38 mm fluted hose socket)
+    st_z0 = u_exp_z0 - 6.0;                 // 45-deg radial trash strainer base inside 18 mm throat
+
+    union() {
+        difference() {
+            union() {
+                // 1. Continuous monolithic outer shell (z = 0 hose foot -> z = u_tip_z 8 mm lip)
+                rotate_extrude(convexity = 10, $fn = $preview ? 72 : 128) polygon(concat(
+                    [[u_cone_r0 - 1.1, 0], [foot_r - 0.5, 0], [foot_r, 0.5],
+                     [foot_r, 1.8], [socket_r, foot_top_z], [socket_r, u_exp_z0]],
+                    [for (i = [1:e_steps]) let(t = i / e_steps)
+                        [socket_r + (u_outer_r - socket_r) * guide_f(t), u_exp_z0 + expand_h * t]],
+                    [[u_outer_r, u_noz_z0]],
+                    [for (i = [1:n_steps]) let(
+                        t = i / n_steps,
+                        z = u_noz_z0 + nozzle_height * t,
+                        r_in = flow_r - (flow_r - exit_r) * smooth5(t),
+                        w_eff = min(wall, lip + (wall - lip) * (u_tip_z - z) / bevel_h))
+                        [r_in + w_eff, z]],
+                    [[exit_r + lip, u_tip_z], [exit_r, u_tip_z]],
+                    [for (i = [n_steps:-1:0]) let(t = i / n_steps)
+                        [flow_r - (flow_r - exit_r) * smooth5(t), u_noz_z0 + nozzle_height * t]],
+                    [[flow_r, u_exp_z1]],
+                    [for (i = [e_steps - 1:-1:0]) let(t = i / e_steps)
+                        [inlet_r + (flow_r - inlet_r) * guide_f(t), u_exp_z0 + expand_h * t]],
+                    [[inlet_r, u_cone_z1], [u_cone_r0, seat_depth], [u_cone_r0, 1.1]]
+                ));
+
+                // 2. Built-in 45-deg radial inlet trash strainer (catches hose flakes/leaves; zero bridging)
+                intersection() {
+                    translate([0, 0, st_z0])
+                        linear_extrude(height = 12.0, convexity = 8)
+                        union() {
+                            for (a = [0:45:135]) rotate(a)
+                                square([20, 0.78], center = true);
+                            for (a = [22.5:45:337.5]) rotate(a)
+                                translate([6.6, 0]) square([6.8, 0.72], center = true);
+                        }
+                    rotate_extrude(convexity = 6, $fn = $preview ? 72 : 128) polygon([
+                        [0, st_z0 + 9.5],
+                        [9.5, st_z0],
+                        [9.5, st_z0 + 2.0],
+                        [0, st_z0 + 9.5 + 2.0]
+                    ]);
+                }
+
+                // 3. Fused 3-passage curved S-curve distributor + self-supporting radial spokes
+                intersection() {
+                    rotate_extrude(convexity = 6, $fn = $preview ? 72 : 128) polygon(concat(
+                        [[0, st_z0 + 9.5], [9.4, st_z0 + 0.1]],
+                        [for (i = [0:e_steps]) let(t = i / e_steps)
+                            [inlet_r + (flow_r - inlet_r) * guide_f(t) + 0.45, u_exp_z0 + expand_h * t]],
+                        [[flow_r + 0.45, u_gyr_z0 + 0.50], [0, u_gyr_z0 + 0.50]]
+                    ));
+                    union() {
+                        for (a = [0, 90]) rotate([0, 0, a])
+                            translate([0, 0, st_z0 + (u_gyr_z0 + 0.50 - st_z0) / 2])
+                                cube([2 * u_outer_r, 0.96, u_gyr_z0 + 0.50 - st_z0], center = true);
+                        for (a = [45, 135]) rotate([0, 0, a])
+                            intersection() {
+                                translate([0, 0, st_z0 + 9.0])
+                                    cube([26, 0.84, 18.0], center = true);
+                                cylinder(r1 = 19.5, r2 = 0, h = st_z0 + 19.5, $fn = 64);
+                            }
+                    }
+                }
+
+                rotate_extrude(convexity = 4, $fn = $preview ? 72 : 128) polygon(concat(
+                    [[0, st_z0 + 9.2], [0, u_gyr_z0 + 0.50]],
+                    [for (i = [e_steps:-1:0]) let(t = i / e_steps, z = u_exp_z0 + expand_h * t)
+                        if (z >= st_z0 + 9.2) [hub_r0 + (hub_r1 - hub_r0) * guide_f(t), z]],
+                    [[hub_r0, st_z0 + 9.2]]
+                ));
+
+                for (j = [0:1]) {
+                    ri = guide_ri[j];
+                    ro = guide_exits[j];
+                    z_v_base = max(u_exp_z0, st_z0 + (9.5 - ri));
+                    difference() {
+                        rotate_extrude(convexity = 6, $fn = $preview ? 72 : 128) polygon(concat(
+                            [for (i = [0:e_steps]) let(
+                                t = i / e_steps, z = u_exp_z0 + expand_h * t,
+                                f = guide_f(t), slope = (ro - ri) * guide_df(t) / expand_h,
+                                w = (guide_wall + (1.08 - guide_wall) * f) * sqrt(1 + slope * slope))
+                                [ri + (ro - ri) * f + w / 2, z]],
+                            [[ro + 0.54, u_gyr_z0 + 0.50], [ro - 0.54, u_gyr_z0 + 0.50]],
+                            [for (i = [e_steps:-1:0]) let(
+                                t = i / e_steps, z = u_exp_z0 + expand_h * t,
+                                f = guide_f(t), slope = (ro - ri) * guide_df(t) / expand_h,
+                                w = (guide_wall + (1.08 - guide_wall) * f) * sqrt(1 + slope * slope))
+                                [ri + (ro - ri) * f - w / 2, z]]
+                        ));
+                        translate([0, 0, u_exp_z0 - 1])
+                            cylinder(r = flow_r, h = z_v_base - (u_exp_z0 - 1), $fn = 72);
+                        for (a = [0:45:315]) rotate([0, 0, a + 22.5])
+                            translate([ri + 3.5, 0, z_v_base])
+                                rotate([0, -90, 0])
+                                linear_extrude(height = ri + 5.0)
+                                    polygon([[0, -ri], [ri * 1.15, 0], [0, ri]]);
+                    }
+                }
+
+                // 5. Gridless Shared-Wall Hexagonal Honeycomb ("Printed Straws")
+                translate([0, 0, u_hex_z0 - 0.04])
+                    linear_extrude(height = u_hex_h + 0.04, convexity = 12)
+                    difference() {
+                        circle(r = flow_r + 0.45, $fn = $preview ? 72 : 128);
+                        pitch = u_hex_d + u_hex_w;
+                        rc = u_hex_d / sqrt(3);
+                        n_hex = ceil(flow_r / pitch) + 2;
+                        intersection() {
+                            circle(r = flow_r - u_hex_w, $fn = $preview ? 72 : 128);
+                            union()
+                                for (j = [-n_hex:n_hex], i = [-n_hex:n_hex]) {
+                                    px = pitch * (i + (abs(j) % 2) * 0.5);
+                                    py = pitch * j * sqrt(3) / 2;
+                                    if (sqrt(px * px + py * py) <= flow_r - 0.30 * u_hex_d)
+                                        translate([px, py]) rotate(30) circle(r = rc, $fn = 6);
+                                }
+                        }
+                    }
+            }
+
+            // Female US 3/4-11.5 NH hose thread (45-deg top cone termination -> zero ceiling overhang)
+            intersection() {
+                translate([0, 0, -0.4])
+                    threaded_rod(d = hose_major, pitch = hose_pitch, l = seat_depth + 4,
+                                 internal = true, blunt_start = true, bevel = false, anchor = BOTTOM,
+                                 $fn = $preview ? 72 : 128);
+                cylinder(r1 = seat_depth + u_cone_r0, r2 = 0, h = seat_depth + u_cone_r0, $fn = 96);
+            }
+            translate([0, 0, -eps])
+                cylinder(d1 = hose_major + 0.7, d2 = hose_major - 2.2, h = 1.45, $fn = 96);
+            // 12 outer finger flutes above the 47 mm bed-anchor foot (45-deg entry & exit tapers)
+            flute_z0 = foot_top_z + 0.4;
+            for (a = [0:30:330]) rotate([0, 0, a])
+                translate([socket_r + 1.4, 0, 0])
+                intersection() {
+                    translate([0, 0, flute_z0])
+                        cylinder(r = 2.5, h = u_exp_z0 - flute_z0 + 4, $fn = 36);
+                    translate([0, 0, flute_z0])
+                        cylinder(r1 = 0, r2 = 12, h = 12, $fn = 36);
+                    cylinder(r1 = u_exp_z0 + 2.5, r2 = 0, h = u_exp_z0 + 2.5, $fn = 36);
+                }
+        }
+
+        // 4. Graded Coarse-to-Dense Sheet-Gyroid Core (single top-level CGAL union, 0 pinch vertices)
+        vox_u = $preview ? 1.35 : (unified_fdm_nozzle <= 0.33 ? 0.70 : 0.85);
+        translate([0, 0, u_gyr_z0])
+            isosurface(
+                function(x, y, z) _unified_gyroid_field(x, y, z, u_gyr_h),
+                [-INF, 0],
+                bounding_box = [[-26.5, -26.5, -1.5], [26.5, 26.5, u_gyr_h + 1.5]],
+                voxel_size = vox_u, exact_bounds = false, convexity = 12);
+    }
+}
+
+if      (PART == "base")            base_section();
+else if (PART == "fit_test")        fit_test();
+else if (PART == "annular")         annular_distributor();
+else if (PART == "gyroid")          gyroid_puck();
+else if (PART == "sleeve")          straw_sleeve();
+else if (PART == "nozzle")          nozzle_cone();
+else if (PART == "unified")         unified_jet();
+else if (PART == "unified_section") difference() {
+    unified_jet();
+    translate([-50, -50, -1]) cube([100, 50, u_tip_z + 2]);
+}
+else if (PART == "assembly")        layout();
+else if (PART == "exploded")        layout(true);
+else if (PART == "section")         difference() {
     layout();
     translate([-50, -50, -(base_h - joint_overlap) - 1]) cube([100, 50, base_h - joint_overlap + tip_z + 2]);
 }
