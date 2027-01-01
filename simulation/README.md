@@ -126,7 +126,9 @@ Axisymmetric 5° wedge geometric sharp-VOF (`OpenFOAM interIsoFoam`, `~28 µm` r
 
 ![1-piece print-in-place unified laminar jet CFD and PrusaSlicer comparison](unified_study.png)
 
-Evaluates replacing all store-bought internal media (25 PPI aquarium sponge, 109 cut cocktail straws, downstream retaining grid, 56×3 mm radial O-ring, and housing screw threads) with a single monolithic upright FDM print (`PART="unified"` → [../prints/unified.stl](../prints/unified.stl), printed female-hose-end down on a `47 mm` bed-anchor foot with a `45°` conical hose seat, `45°` radial trash strainer, `45°` cathedral-arch distributor leading edges, `45°`-launched phase-continuous graded Sheet-Gyroid, gridless shared-wall hexagonal honeycomb, settling chamber, and `42 mm` quintic `36:1` contraction):
+Evaluates replacing all store-bought internal media (25 PPI aquarium sponge, 109 cut cocktail straws, downstream retaining grid, 56×3 mm radial O-ring, and housing screw threads) with a single monolithic upright FDM print (`PART="unified"` → [../prints/unified.stl](../prints/unified.stl), printed female-hose-end down on a `47 mm` bed-anchor foot with a `45°` conical hose seat, `45°` radial trash strainer, `45°` cathedral-arch distributor leading edges, `45°`-launched phase-continuous graded Sheet-Gyroid, gridless shared-wall hexagonal honeycomb, settling chamber, and `42 mm` quintic `36:1` contraction).
+
+> **Update:** the production part no longer has the trash strainer, so `3D_U6_04noz_nostrainer` is now the closest case to [../prints/unified.stl](../prints/unified.stl). The honeycomb start has also gained short support posts and `45°` arches that were not simulated.
 
 | 3D Case (`6 L/min`, 90° twisted hose) | FDM Nozzle | `L × OD` (mm) | Strainer + Dist | Graded Sheet-Gyroid | Hex Tubes (`d_flat`, `L`, `φ`) | Throat-to-lip `Δp` | Gravity Bucket (`1.5 m` hose) | Settling `CV` (`90°`-hose skew) | DNS Pre-cone `CV` (Exit `Tu`) |
 | --- | :---: | :---: | :---: | :---: | :---: | ---: | ---: | ---: | ---: |
