@@ -447,17 +447,21 @@ u_gyr_c1   = unified_fdm_nozzle <= 0.23 ? 3.8  : (unified_fdm_nozzle <= 0.33 ? 4
 u_gyr_h    = unified_fdm_nozzle <= 0.23 ? 16.0 : (unified_fdm_nozzle <= 0.33 ? 18.0 : 20.0);
 u_hex_h    = unified_fdm_nozzle <= 0.23 ? 28.0 : (unified_fdm_nozzle <= 0.33 ? 31.0 : 35.0);
 u_settle_h = unified_fdm_nozzle <= 0.23 ? 8.5  : (unified_fdm_nozzle <= 0.33 ? 9.0  : 10.0);
-u_outer_r  = flow_r + wall; // 26.8 mm (53.6 mm OD — 20% slimmer than screw-collar modular shell)
-u_cone_r0  = hose_major / 2 + 0.10;
-u_cone_z1  = seat_depth + (u_cone_r0 - inlet_r);
-u_exp_z0   = max(21.0, u_cone_z1 + 3.5);
-u_exp_z1   = u_exp_z0 + expand_h;
-u_gyr_z0   = u_exp_z1;
-u_gyr_z1   = u_gyr_z0 + u_gyr_h;
-u_hex_z0   = u_gyr_z1;
-u_hex_z1   = u_hex_z0 + u_hex_h;
-u_noz_z0   = u_hex_z1 + u_settle_h;
-u_tip_z    = u_noz_z0 + nozzle_height + land_h;
+u_outer_r     = flow_r + wall; // 26.8 mm (53.6 mm OD — 20% slimmer than screw-collar modular shell)
+u_th_core_r   = hose_major / 2 - 1.40; // 12.34 mm (< 12.55 mm minor radius so threaded_rod cuts full threads)
+u_cone_r0     = hose_major / 2 + 0.20; // 13.94 mm washer retention pocket (matches hose_cut d = hose_major + 0.4)
+u_wash_z0     = seat_depth - 3.10;     // 9.50 mm: 45-deg outward flare into washer pocket (zero overhang)
+u_wash_z1     = u_wash_z0 + (u_cone_r0 - u_th_core_r); // 11.10 mm
+u_cone_z0     = seat_depth - 1.20;     // 11.40 mm: 25.4 mm OD rubber washer seats on 45-deg cone at z = 12.64 mm
+u_cone_z1     = u_cone_z0 + (u_cone_r0 - inlet_r);     // 16.34 mm: 45-deg self-supporting cone to 18 mm throat
+u_exp_z0      = max(21.0, u_cone_z1 + 4.5);
+u_exp_z1      = u_exp_z0 + expand_h;
+u_gyr_z0      = u_exp_z1;
+u_gyr_z1      = u_gyr_z0 + u_gyr_h;
+u_hex_z0      = u_gyr_z1;
+u_hex_z1      = u_hex_z0 + u_hex_h;
+u_noz_z0      = u_hex_z1 + u_settle_h;
+u_tip_z       = u_noz_z0 + nozzle_height + land_h;
 
 // Monotonic 45-deg bottom taper (slope 1.15 > |dg/dz|_max) launches every gyroid sheet directly
 // off the solid distributor rings, spokes, and outer shell with zero detached islands or pinch vertices.
@@ -494,14 +498,16 @@ module unified_jet() {
     hub_r1 = 2.90;
     foot_r = 23.5; // 47.0 mm wide bed-anchor flange prevents tall-print wobble without a brim
     foot_top_z = 1.8 + (foot_r - socket_r); // 6.3 mm (45-deg taper into 38 mm fluted hose socket)
-    st_z0 = u_exp_z0 - 6.0;                 // 45-deg radial trash strainer base inside 18 mm throat
+    st_z0 = u_cone_z1 + 0.05;               // 45-deg radial trash strainer inside 18 mm throat above seat cone
+    mouth_r0 = hose_major / 2 + 0.25;       // 45-deg lead-in bevel matching hose_cut()
+    mouth_z1 = mouth_r0 - u_th_core_r;      // 1.65 mm
 
     union() {
         difference() {
             union() {
                 // 1. Continuous monolithic outer shell (z = 0 hose foot -> z = u_tip_z 8 mm lip)
                 rotate_extrude(convexity = 10, $fn = $preview ? 72 : 128) polygon(concat(
-                    [[u_cone_r0 - 1.1, 0], [foot_r - 0.5, 0], [foot_r, 0.5],
+                    [[u_th_core_r, 0], [foot_r - 0.5, 0], [foot_r, 0.5],
                      [foot_r, 1.8], [socket_r, foot_top_z], [socket_r, u_exp_z0]],
                     [for (i = [1:e_steps]) let(t = i / e_steps)
                         [socket_r + (u_outer_r - socket_r) * guide_f(t), u_exp_z0 + expand_h * t]],
@@ -518,7 +524,8 @@ module unified_jet() {
                     [[flow_r, u_exp_z1]],
                     [for (i = [e_steps - 1:-1:0]) let(t = i / e_steps)
                         [inlet_r + (flow_r - inlet_r) * guide_f(t), u_exp_z0 + expand_h * t]],
-                    [[inlet_r, u_cone_z1], [u_cone_r0, seat_depth], [u_cone_r0, 1.1]]
+                    [[inlet_r, u_cone_z1], [u_cone_r0, u_cone_z0],
+                     [u_cone_r0, u_wash_z1], [u_th_core_r, u_wash_z0]]
                 ));
 
                 // 2. Built-in 45-deg radial inlet trash strainer (catches hose flakes/leaves; zero bridging)
@@ -616,16 +623,16 @@ module unified_jet() {
                     }
             }
 
-            // Female US 3/4-11.5 NH hose thread (45-deg top cone termination -> zero ceiling overhang)
-            intersection() {
-                translate([0, 0, -0.4])
-                    threaded_rod(d = hose_major, pitch = hose_pitch, l = seat_depth + 4,
-                                 internal = true, blunt_start = true, bevel = false, anchor = BOTTOM,
-                                 $fn = $preview ? 72 : 128);
-                cylinder(r1 = seat_depth + u_cone_r0, r2 = 0, h = seat_depth + u_cone_r0, $fn = 96);
-            }
+            // Female US 3/4-11.5 NH hose thread matching fit_test.stl & base.stl
+            // Ends inside the 45-deg outward washer pocket (u_wash_z1) so zero horizontal top overhang!
+            translate([0, 0, -0.4])
+                threaded_rod(d = hose_major, pitch = hose_pitch, l = u_wash_z1 + 0.30,
+                             internal = true, blunt_start = true, bevel = false, anchor = BOTTOM,
+                             $fn = $preview ? 72 : 128);
+            // 45-deg mouth lead-in bevel at z = 0 matching hose_cut()
             translate([0, 0, -eps])
-                cylinder(d1 = hose_major + 0.7, d2 = hose_major - 2.2, h = 1.45, $fn = 96);
+                cylinder(r1 = mouth_r0 + eps, r2 = u_th_core_r - 0.15,
+                         h = mouth_z1 + 0.15 + eps, $fn = $preview ? 72 : 128);
             // 12 outer finger flutes above the 47 mm bed-anchor foot (45-deg entry & exit tapers)
             flute_z0 = foot_top_z + 0.4;
             for (a = [0:30:330]) rotate([0, 0, a])
