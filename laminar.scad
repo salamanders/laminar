@@ -488,7 +488,9 @@ function _unified_gyroid_field(x, y, z, gh) =
         // (> 0.85 mm voxel size so 100% continuous, and > 0.25 mm past flow_r so zero r=24 micro-bubbles!)
         rad_clip = max(min(g_gyr, (flow_r + 0.25) - r), r - (flow_r + 1.25))
     )
-    max(rad_clip, -0.35 - z, z - (gh + 0.10));
+    // Snap near-zero samples off the isosurface so no sub-micron sliver triangles break mesh closure
+    let(v = max(rad_clip, -0.35 - z, z - (gh + 0.10)))
+    abs(v) < 0.002 ? 0.002 : v;
 
 module unified_jet() {
     e_steps = $preview ? 24 : 48;
@@ -630,7 +632,7 @@ module unified_jet() {
                              internal = true, blunt_start = true, bevel = false, anchor = BOTTOM,
                              $fn = $preview ? 72 : 128);
             // 45-deg mouth lead-in bevel at z = 0 matching hose_cut()
-            translate([0, 0, -eps])
+            translate([0, 0, -eps]) rotate([0, 0, 1.40625])
                 cylinder(r1 = mouth_r0 + eps, r2 = u_th_core_r - 0.15,
                          h = mouth_z1 + 0.15 + eps, $fn = $preview ? 72 : 128);
             // 12 outer finger flutes above the 47 mm bed-anchor foot (45-deg entry & exit tapers)
