@@ -1,5 +1,7 @@
 # Internal flow simulation
 
+**Current one-piece design:** [163-channel exit study](straw_study.md) · [Comparison graphic](straw_study.svg) · [Sliced-path checks](#one-piece-print-checks). Earlier studies below used simplified or superseded geometry.
+
 [High-res flow map (PNG)](flow.png) · [Vector graphic (SVG)](flow.svg) · [9 solved cases](results.csv) · [Solver](flow.py) · [Fine turbulent field](fine.npz) · [Parabolic stress test](parab.npz) · [No-foam field](nofoam.npz)
 
 [Extended 4-panel CFD campaign (PNG)](studies.png) · [Vector (SVG)](studies.svg) · [Before & after flow map (PNG)](improved_flow.png) · [SVG](improved_flow.svg) · [Size-reduction study (PNG)](compact_study.png) · [SVG](compact_study.svg) · [Print-in-place unified study (PNG)](unified_study.png) · [SVG](unified_study.svg) · [Swirl & BL FEM](swirl_head.py) ([CSV](swirl_bl_results.csv) · [Bucket curve](bucket_head_results.csv)) · [Straw & Grid DNS](of_grid_dns.py) ([CSV](grid_dns_results.csv)) · [3D Hose & Gyroid TPMS](of_hose3d.py) ([CSV](hose3d_results.csv)) · [Sharp-VOF Exit Lip](of_lip_vof.py) ([CSV](lip_vof_results.csv)) · [Compactness Study](compact_study.py) ([FEM CSV](compact_fem_results.csv) · [DNS CSV](compact_dns_results.csv) · [3D CSV](compact_hose3d_results.csv)) · [Unified Print-in-Place Study](unified_study.py) ([DNS CSV](unified_dns_results.csv) · [3D CSV](unified_hose3d_results.csv) · [Slicer CSV](unified_slicer_results.csv))
@@ -126,25 +128,59 @@ Axisymmetric 5° wedge geometric sharp-VOF (`OpenFOAM interIsoFoam`, `~28 µm` r
 
 ![1-piece print-in-place unified laminar jet CFD and PrusaSlicer comparison](unified_study.png)
 
-Evaluates replacing all store-bought internal media (25 PPI aquarium sponge, 109 cut cocktail straws, downstream retaining grid, 56×3 mm radial O-ring, and housing screw threads) with a single monolithic upright FDM print (`PART="unified"` → [../prints/unified.stl](../prints/unified.stl), printed female-hose-end down on a `47 mm` bed-anchor foot with a `45°` conical hose seat, `45°` radial trash strainer, `45°` cathedral-arch distributor leading edges, `45°`-launched phase-continuous graded Sheet-Gyroid, gridless shared-wall hexagonal honeycomb, settling chamber, and `42 mm` quintic `36:1` contraction).
-
-> **Update:** the production part no longer has the trash strainer, so `3D_U6_04noz_nostrainer` is now the closest case to [../prints/unified.stl](../prints/unified.stl). The honeycomb start has also gained short support posts and `45°` arches that were not simulated.
+This earlier comparison replaced the modular stack with a **proxy** monolithic print. `3D_U6_04noz_nostrainer` is the closest no-filter case, but its 9 mm settling gap, gyroid and inlet geometry do not match the current print. Its simulation did not include the new braces, sheet roots or honeycomb arches. The table pairs separate 3D hose and wedge wake runs, not one end-to-end computation.
 
 | 3D Case (`6 L/min`, 90° twisted hose) | FDM Nozzle | `L × OD` (mm) | Strainer + Dist | Graded Sheet-Gyroid | Hex Tubes (`d_flat`, `L`, `φ`) | Throat-to-lip `Δp` | Gravity Bucket (`1.5 m` hose) | Settling `CV` (`90°`-hose skew) | DNS Pre-cone `CV` (Exit `Tu`) |
 | --- | :---: | :---: | :---: | :---: | :---: | ---: | ---: | ---: | ---: |
 | `3D_M0_modular_mini` (5-pc + sponge/straws) | `0.4 mm` | `141.7 × 67.0` | `0` + `1` | `7.5 mm` (`8.8 mm`) + `7.5 mm` foam | `3.36 mm`, `28 mm`, `59.0%` (+grid) | `2,144.9 Pa` | `28.0 cm` | `4.26%` (`6.51%`) | `35.28%` (`0.1645%`) |
 | `3D_U1_all_gyroid_04noz` (no distributor) | `0.4 mm` | `138.8 × 53.6` | `1` + **`0`** | `16 mm` (`9.2 → 5.4 mm`) | `3.20 mm`, `28 mm`, `74.0%` | `2,519.6 Pa` | `31.8 cm` | **`6.09%`** (`1.18%`) | `25.05%` (`0.0017%`) |
 | `3D_U2_dist_gyr_04noz_142` (short `0.4`) | `0.4 mm` | `138.8 × 53.6` | `1` + `1` | `16 mm` (`8.5 → 5.4 mm`) | `3.20 mm`, `28 mm`, `74.0%` | `2,336.5 Pa` | `29.9 cm` | `4.42%` (`4.98%`) | `25.05%` (`0.0017%`) |
-| **`3D_U3_dist_gyr_04noz_154` (selected `0.4`)** | **`0.4 mm`** | **`150.8 × 53.6`** | **`1` + `1`** | **`20 mm` (`8.5 → 5.2 mm`)** | **`3.00 mm`, `35 mm`, `74.3%`** | **`2,356.3 Pa`** | **`30.1 cm`** | **`5.13%` (`1.88%`)** | **`19.45%` (`0.0011%`)** |
+| **`3D_U3_dist_gyr_04noz_154` (historical `0.4`)** | **`0.4 mm`** | **`150.8 × 53.6`** | **`1` + `1`** | **`20 mm` (`8.5 → 5.2 mm`)** | **`3.00 mm`, `35 mm`, `74.3%`** | **`2,356.3 Pa`** | **`30.1 cm`** | **`5.13%` (`1.88%`)** | **`19.45%` (`0.0011%`)** |
 | `3D_U4_dist_gyr_03noz_146` (fine `0.3`) | `0.3 mm` | `142.8 × 53.6` | `1` + `1` | `17 mm` (`8.0 → 4.4 mm`) | `2.60 mm`, `31 mm`, `77.2%` | `2,507.4 Pa` | `31.7 cm` | `5.66%` (`3.43%`) | `20.35%` (`0.1112%`) |
 | `3D_U5_dist_gyr_02noz_142` (ultra `0.2`) | `0.2 mm` | `138.8 × 53.6` | `1` + `1` | `16 mm` (`7.6 → 3.8 mm`) | `2.20 mm`, `28 mm`, `80.6%` | `2,402.1 Pa` | `30.6 cm` | **`4.11%` (`1.58%`)** | **`16.00%` (`0.0413%`)** |
 | `3D_U6_04noz_nostrainer` (strainer check) | `0.4 mm` | `150.8 × 53.6` | **`0`** + `1` | `20 mm` (`8.5 → 5.2 mm`) | `3.00 mm`, `35 mm`, `74.3%` | `2,179.8 Pa` | `28.3 cm` | `5.11%` (`2.29%`) | `19.45%` (`0.0011%`) |
 
-- **Why gridless shared-wall hex honeycombs outperform round straws + retaining grid in wake DNS:** For a regular hexagon of flat-to-flat inner width $d_{\text{flat}}$ and shared single-extrusion wall $w_{\text{wall}}$, hydraulic diameter is $D_h = d_{\text{flat}}$, laminar duct Poiseuille constant is $29.63$ (vs $32.0$ circular), and open porosity reaches $\phi = (d_{\text{flat}}/(d_{\text{flat}}+w_{\text{wall}}))^2 = 74.0\text{–}80.6\%$ (vs $59.0\%$ for packed round straws), with **zero** downstream retaining grid needed because all hex walls fuse monolithically to the outer shell. Eliminating the retaining grid reduces pre-contraction wake `CV` from `35.28%` (`DNS_M0_modular`) to **`19.45–25.05%`** even on a stock `0.4 mm` extruder nozzle (`0.52 mm` walls) and drops exit axial `Tu` to **`0.0011–0.0017%`**.
-- **Why the fused 3-passage curved distributor remains essential (`3D_U2/U3` vs `3D_U1`):** Without the curved radial divider cones (`3D_U1`), the `18 mm` axial throat jet over-penetrates the center of the gyroid (`settle_cv = 6.09%` vs `4.42%`, `+38%` radial non-uniformity, `+183 Pa` extra loss). Retaining the fused distributor + `+11 mm` conditioning length on a stock `0.4 mm` nozzle (`3D_U3` → production [../prints/unified.stl](../prints/unified.stl) at `152.4 × 53.6 mm`) cuts `90°`-hose azimuthal quadrant skew to **`1.88%`** (`3.5×` lower than modular `6.51%`), with the built-in throat trash strainer costing only `+176.5 Pa` (`+1.8 cm` bucket height, `3D_U3` vs `3D_U6`).
-- **Quality vs. print-time sweet spot:** Calibrated identically against the 5-part Modular Mini-Jet (`12.88 h` generic unprofiled PrusaSlicer CLI = `~5.4 h` on a `2.4×` modern Input-Shaper / CoreXY printer), `0.4 mm` Unified prints in **`~7.5–8.5 h`** (`17.6–20.4 h` slow bed-slinger), whereas `0.3 mm` (`0.12 mm` layers) jumps to `~12.6 h` (`30.1 h` raw) and `0.2 mm` (`0.10 mm` layers) jumps to `~21.1 h` (`50.6 h` raw)—making `0.4 mm` the clear quality-per-hour optimum (`unified_fdm_nozzle` remains tunable to `0.3` or `0.2` in [../laminar.scad](../laminar.scad)).
+- **What the comparison can show:** the 3D U3/U6 pair suggested that removing the strainer saved about 1.8 cm of bucket height in that model. The 3D honeycomb was a porous resistance zone, not 163 resolved holes. Reported `CV90` and hose skew omit the outer 19% by area. The 2.29% figure compares quadrant averages; it does not measure spin or arc clarity.
+- **What it cannot show:** the separate wake calculation used 20 mm of annular walls. Its opening percentages were idealized, and the 35.28 → 19.45 comparison changed the gap from 8 to 11 mm as well as the straw/grid geometry. This does not establish a 45% benefit from removing the grid. See the [new eight-layout study](straw_study.md) for current open area and full-bore estimates including the rim.
+- **Timing:** the old benchmark sliced synthetic shells and scaled generic timings for a hypothetical faster machine. Use [current estimates](../README.md) or your own profile rather than the times in the legacy graphic. Use a fresh work directory for new solver cases: completed cases may be reused by tag.
 
-### Reproduce extended studies
+## One-piece print checks
+
+**Run this on your own slice before printing.** Use one upright jet, ordinary text G-code with linear extrusion moves, the slicer's `;Z:` and `;WIDTH:` comments and no generated supports. Run [check_print_paths.py](check_print_paths.py) with Python, Shapely 2 and NumPy:
+
+```sh
+python3 simulation/check_print_paths.py --whole --all my-jet.gcode
+python3 simulation/test_print_paths.py
+```
+
+The [comparison](print_path_results.csv) uses PrusaSlicer 2.9.4 on `7d0a05d` and the revised [unified mesh](../prints/unified.stl). Both use a 0.4 mm nozzle, 5 perimeters, 25% gyroid infill and Arachne. The 0.16 mm slice uses CLI defaults with 0.20 first layer, 0.45 extrusion width, 6 solid layers each side, 1.75 filament and aligned seam. The 0.20 mm slice uses Original Prusa i3 MK3S & MK3S+, `0.20mm QUALITY @MK3`, Generic PETG with the same perimeter count and infill. The G-code is for analysis, not a universal printer file.
+
+- Tracks connected groups of extrusions through successive layers. Beads are round-ended paths with half the commanded width as radius. A path with no contact below can touch a neighbor in the **same** layer. `new` counts groups still isolated when a layer finishes; `persistent` counts those isolated for two or more layers. `late` counts non-infill paths with neither a bead below nor any earlier neighbor on that layer. Even a connected path can sag or start in air and land later. The check cannot certify adhesion or sealing.
+- `--whole` assumes only the first layer is attached. Default risk bands are for the standard 0.4 mm design, not arbitrary parameter changes or the test pieces. Heights are tops of print layers. The 17–32 mm inlet band includes the outer vane starts. The gyroid base is 44–50 mm; the rest of the core, posts and arches are 50–69 mm. The final rim is checked separately.
+- The diagonal ribs now reach the outer vane before retreating, and the central hub starts after the spokes meet. The sheet mesh supplies low points for local roots. Extra landing coordinates are measured from default slices at thin ridges where the first printed material sits above a geometric low point. Retest after changing the sheet, nozzle or slicer; the 0.2/0.3 mm nozzle options have not been qualified. Enlarging the slicer's minimum feature or bead width removed useful small connections in draft tests.
+
+| PrusaSlicer slice | New disconnected groups, before → after | Longest disconnected run | Paths with no prior contact, before → after |
+|---|---:|---:|---:|
+| 0.16 mm | 181 → 0 | 18 → 0 layers | 268 → 46 |
+| 0.20 mm | 157 → 0 | 15 → 0 layers | 259 → 55 |
+
+There is no remaining isolated group at the **end** of a layer in these two files. This is not the same as every extrusion starting on plastic. In the revised gyroid, paths missing earlier contact reach up to 1.10 and 1.26 mm long respectively. The greatest lateral gap to the preceding layer is 0.49 and 0.64 mm. PrusaSlicer still flags a collapsing overhang and thin fragile part on the full jet. The rim is one supported perimeter, about 0.38 mm line width at the last layer, not a guaranteed 0.25 mm printed flat. Check the actual seam. The inlet test showed no isolated groups or paths lacking prior contact in either slice.
+
+**Trade-off:** the reinforcement increases filament from 101.9 to 104.7 cm³ (0.16 mm). Across horizontal cuts every 0.05 mm through the 20 mm core, minimum water area drops from roughly 1,144 to 1,024 mm². Tracking overlaps between open regions every 0.16 mm from just below the gyroid to 70.9 mm found a route through to all 163 holes in both the control and short-wide meshes. This does not test physical clogging. These values are cross-sections, not estimates of pressure loss. The extra bucket height needed by the reinforced core has not been measured or simulated. The exit study prescribes flows at the straws instead.
+
+### Triangle screening
+
+PrusaSlicer can report `manifold = yes` even when separate triangles intersect. [check_mesh.py](check_mesh.py) checks the as-exported STL coordinates at float32 precision, face area, oriented edge pairs and connected vertex fans. It confirms Blender’s non-neighbour candidates by testing exact separating axes on the encoded coordinates. It does not test overlaps inside a common vertex fan. As a negative control, the `7d0a05d` unified mesh has 67 such hits at the stepped entrance. Small changes in the opening at successive steps keep the wall cuts distinct. This is separate from the check for floating print paths.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P simulation/check_mesh.py -- prints/*.stl
+```
+
+### Modular seating tolerance
+
+The modular design and dimensions are unchanged. Re-exporting the annular insert as binary STL removed six triangle contacts in the old text mesh. A ten-pair solid intersection check on their exported triangles found zero overlap at first contact. At the ideal CAD pose (21.4 mm insertion) the ASCII round-off on the two matching stop cones produces a 0.00194 mm³ intersection. Integrating the projected seat facets measured a maximum axial penetration of 0.00006553 mm. At first contact rounded out to 0.000066 mm less insertion, all ten intersections were empty. There was no thread interference even at the ideal pose. These are geometric checks, not allowances for printer tolerances.
+
+## Reproduce the older OpenFOAM studies
 
 Requires Python 3 (`numpy`, `scipy`, `scikit-image`), OpenFOAM (`pimpleFoam`, `simpleFoam`, `interIsoFoam`), Gmsh, PrusaSlicer CLI, and `rsvg-convert`:
 

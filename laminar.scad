@@ -8,7 +8,7 @@ include <BOSL2/isosurface.scad>
 
 /* [View or print] */
 // Single parts are bed-oriented. Views show water moving from -Z to +Z.
-PART = "section"; // [section,assembly,exploded,fit_test,base,annular,gyroid,sleeve,nozzle,unified,unified_section,overhang_test]
+PART = "section"; // [section,assembly,exploded,fit_test,base,annular,gyroid,sleeve,nozzle,unified,unified_section,inlet_test,overhang_test]
 
 /* [US 3/4-11.5 garden hose] */
 // Extra DIAMETER, not radius. Adjust on fit_test, never by scaling the STL.
@@ -432,20 +432,24 @@ module layout(explode = false) {
 // ============================================================================
 // 1-Piece Print-in-Place Unified Laminar Jet (PART = "unified")
 // Prints upright (female hose end on build plate z=0, 8 mm exit tip at top)
-// with zero supports and zero store-bought internal parts (optional hose washer only):
+// designed for no removable supports; use a hose washer:
 //   - 47 mm bed-anchor foot + female US 3/4-11.5 NH hose socket + 45-deg cone seat
 //   - Fused 3-passage C2 S-curve annular distributor with 45-deg cathedral-arch leading edges
-//   - Phase-continuous graded coarse-to-dense Sheet-Gyroid morphing at <=45 deg into hex pads
+//   - Graded Sheet-Gyroid with local roots below and stepped honeycomb arches above
 //   - Gridless shared-wall hexagonal honeycomb ("printed straws", continuous Arachne toolpath)
 //   - Settling chamber + 42 mm quintic 36:1 contraction to 45-deg beveled 8 mm exit lip
 // ============================================================================
 u_hex_w    = unified_fdm_nozzle <= 0.23 ? 0.26 : (unified_fdm_nozzle <= 0.33 ? 0.36 : 0.52);
 u_hex_d    = unified_fdm_nozzle <= 0.23 ? 2.20 : (unified_fdm_nozzle <= 0.33 ? 2.60 : 3.00);
+// Control clipping independently of pitch: a small pitch increase can otherwise drop
+// a whole row of channels. Defaults stay flat and match the production hex pattern.
+u_hex_trim_r = flow_r - u_hex_w;
+u_hex_limit_r = flow_r - 0.30 * u_hex_d;
 u_gyr_c0   = unified_fdm_nozzle <= 0.23 ? 7.6  : (unified_fdm_nozzle <= 0.33 ? 8.0  : 8.5);
 u_gyr_c1   = unified_fdm_nozzle <= 0.23 ? 3.8  : (unified_fdm_nozzle <= 0.33 ? 4.3  : 4.8);
 u_gyr_h    = unified_fdm_nozzle <= 0.23 ? 16.0 : (unified_fdm_nozzle <= 0.33 ? 18.0 : 20.0);
 u_hex_h    = unified_fdm_nozzle <= 0.23 ? 28.0 : (unified_fdm_nozzle <= 0.33 ? 31.0 : 35.0);
-u_post_r   = 0.45; // honeycomb support post radius (0.9 mm posts under each wall junction)
+u_post_r   = 0.45; // honeycomb support post radius (nominal post size before clearance)
 u_settle_h = unified_fdm_nozzle <= 0.23 ? 8.5  : (unified_fdm_nozzle <= 0.33 ? 9.0  : 10.0);
 u_outer_r     = flow_r + wall; // 26.8 mm (53.6 mm OD — 20% slimmer than screw-collar modular shell)
 u_th_core_r   = hose_major / 2 - 1.40; // 12.34 mm (< 12.55 mm minor radius so threaded_rod cuts full threads)
@@ -463,9 +467,9 @@ u_hex_z1      = u_hex_z0 + u_hex_h;
 u_noz_z0      = u_hex_z1 + u_settle_h;
 u_tip_z       = u_noz_z0 + nozzle_height + land_h;
 
-// Monotonic 45-deg bottom taper (slope 1.15 > |dg/dz|_max) launches every gyroid sheet directly
-// off the solid distributor rings, spokes, and outer shell with zero detached islands or pinch vertices.
-function _unified_gyroid_field(x, y, z, gh) =
+// Bias the first sheets toward the distributor. Sampling this field on a grid can still
+// leave local low points over open water; _u_sheet_roots() catches those after meshing.
+function _unified_gyroid_field(x, y, z, gh, reinforce = true) =
     let(
         r = sqrt(x * x + y * y),
         s = min(1, max(0, z / gh)),
@@ -488,9 +492,14 @@ function _unified_gyroid_field(x, y, z, gh) =
         // (> 0.85 mm voxel size so 100% continuous, and > 0.25 mm past flow_r so zero r=24 micro-bubbles!)
         rad_clip = max(min(g_gyr, (flow_r + 0.25) - r), r - (flow_r + 1.25))
     )
-    // Snap near-zero samples off the isosurface so no sub-micron sliver triangles break mesh closure
-    let(v = max(rad_clip, -0.35 - z, z - (gh + 0.10)))
-    abs(v) < 0.002 ? 0.002 : v;
+    // The post finder needs the original field. For the sheet mesh, keep each
+    // sample on its original side of the surface except for a near-zero dead
+    // band. Move crossings away from corners that slice into sub-bead slivers.
+    let(v = max(rad_clip, -0.35 - z, z - (gh + 0.10)),
+        root_bias = 0.25 + 0.13 * max(0, min(1, (7 - z) / 3)))
+    !reinforce ? v :
+    z > 5.2 ? (v < -0.002 ? -0.33 + 0.14 * v : min(max(0.07, v), 0.40 + 0.12 * v)) :
+    v < -0.002 ? min(v, -root_bias + 0.10 * v) : max(0.002, v);
 
 // Honeycomb wall junctions (two per hex cell) inside the bore
 function _u_hex_nodes() =
@@ -502,29 +511,116 @@ function _u_hex_nodes() =
 // Height (above u_gyr_z0) of the first gyroid sheet directly below a honeycomb junction
 // (undef where the junction sits over an open vertical gyroid channel: its walls arch in from the neighbours)
 function _u_post_z(q, gh) =
-    let(hit = [for (z = [gh - 0.7 : -0.1 : gh - 7]) if (_unified_gyroid_field(q.x, q.y, z, gh) < -0.20) z - 0.15])
+    let(hit = [for (z = [gh - 0.7 : -0.1 : gh - 7]) if (_unified_gyroid_field(q.x, q.y, z, gh, false) < -0.20) z - 0.15])
     len(hit) > 0 ? hit[0] : undef;
 
 // 2D honeycomb wall pattern fused to the outer shell
-module _u_hex_walls() {
+// Widen openings by 0.002 mm per side per step toward the entrance (0.024 mm max).
+// Coincident edges otherwise fold sliver faces over the water passages in CGAL.
+module _u_hex_walls(relief = 0) {
     pitch = u_hex_d + u_hex_w;
     n_hex = ceil(flow_r / pitch) + 2;
     difference() {
         circle(r = flow_r + 0.45, $fn = $preview ? 72 : 128);
         intersection() {
-            circle(r = flow_r - u_hex_w, $fn = $preview ? 72 : 128);
+            circle(r = u_hex_trim_r - relief, $fn = $preview ? 72 : 128);
             union()
                 for (j = [-n_hex:n_hex], i = [-n_hex:n_hex]) {
                     px = pitch * (i + (abs(j) % 2) * 0.5);
                     py = pitch * j * sqrt(3) / 2;
-                    if (sqrt(px * px + py * py) <= flow_r - 0.30 * u_hex_d)
-                        translate([px, py]) rotate(30) circle(r = u_hex_d / sqrt(3), $fn = 6);
+                    if (sqrt(px * px + py * py) <= u_hex_limit_r)
+                        translate([px, py]) rotate(30) circle(r = (u_hex_d - 2 * relief) / sqrt(3), $fn = 6);
                 }
         }
     }
 }
 
-module unified_jet() {
+// BOSL2 returns one copy of a corner per face. Group incident edges by position, not
+// vertex index. Within the 53 mm bounding box these 0.001 mm bins fit in an exact
+// integer (base 65536); the actual surface coordinates are never rounded.
+function _u_corner_key(p) =
+    (round(p.x * 1000) * 65536 + round(p.y * 1000)) * 65536 + round(p.z * 1000);
+
+// Inspect only the first 5 mm, with a 2 mm margin for faces crossing the cut.
+// Include almost-level edges (0.01 mm) where a whole ridge can start at once.
+function _u_low_points(mesh) =
+    let(v = mesh[0],
+        edges = [for (f = mesh[1]) if (v[f[0]].z < 7)
+                 for (i = [0:2]) let(p = v[f[i]])
+                 if (p.z < 5 && norm([p.x, p.y]) < flow_r)
+                     [_u_corner_key(p), p, v[f[(i + 1) % 3]].z]])
+    [for (group = group_sort(edges, 0)) let(p = group[0][1])
+        if (p.z < 0.01 + min([for (edge = group) edge[2]])) p];
+
+// Lean a short permanent rib from the nearest vane, hub, spoke or shell to the
+// underside of a sheet. Start within the solid, not on the roof of an open pore.
+module _u_sheet_roots(mesh) {
+    // Supplemental landing spots measured on the default 0.85 mm lattice with
+    // PrusaSlicer 2.9.4 at 0.16/0.20 mm. Coordinates relative to the sheet base,
+    // for thin ridges where a perimeter first appears ABOVE a geometric minimum.
+    // Never reuse these on a different lattice or the coarser preview mesh.
+    landings = $preview || unified_fdm_nozzle <= 0.33 ? [] : [
+        [14.05, -3.44, 1.2], [-5.34, 8.75, 1.44], [8.78, 5.4, 1.44],
+        [11.7, 7.97, 1.44], [-1.12, 20.93, 1.76], [-10.77, -13.0, 1.76],
+        [-1.12, -19.0, 1.76], [-10.73, -19.99, 1.76], [-4.81, 1.22, 1.76],
+        [2.11, -5.63, 1.8], [-5.57, 22.24, 1.92], [5.53, 12.44, 2.0],
+        [-20.95, -7.32, 2.08], [1.96, -12.23, 2.08], [10.63, 3.09, 2.2],
+        [-15.62, 9.63, 2.2], [12.31, -13.87, 2.24], [-20.86, -6.19, 2.24],
+        [12.23, 12.96, 2.56], [3.08, 12.89, 2.72], [4.54, 12.26, 2.72],
+        [11.25, 19.03, 2.8], [-10.6, 6.38, 3.0], [-7.32, -20.08, 3.0],
+        [-17.46, 7.08, 3.2], [-2.21, 9.02, 3.52], [11.66, 15.7, 3.68],
+        [-18.18, -9.03, 4.16], [-4.75, -5.58, 4.4]
+    ];
+    for (p = concat(_u_low_points(mesh), landings)) {
+        q = [p.x, p.y];
+        r = norm(q);
+        anchors = [[0, q.y], [q.x, 0],
+                   for (radius = [2.42, guide_exits[0], guide_exits[1], flow_r + 0.40])
+                       radius * q / max(r, eps)];
+        distances = [for (a = anchors) norm(q - a)];
+        start = anchors[search(min(distances), distances)[0]];
+        offset = q - start;
+        if ((r > 2.85 || p.z > 0.4) && (norm(offset) > 0.42 || p.z > 0.22)) {
+            depth = max(1.25, norm(offset) - p.z + 0.15);
+            h = depth + p.z + 0.32; // overlap the first two layers
+            translate([start.x, start.y, -depth])
+                multmatrix([[1, 0, offset.x/h, 0], [0, 1, offset.y/h, 0],
+                            [0, 0, 1, 0], [0, 0, 0, 1]])
+                    cylinder(r = 0.42, h = h, $fn = 10);
+        }
+    }
+}
+
+// 3. Gridless shared-wall honeycomb.
+module _u_honeycomb() {
+    // Skip sites over open pores. Grow walls sideways from the remaining
+    // posts and barrel in 45-degree steps over the first 3 mm.
+    arch_n = 12;
+    arch_dz = 0.25; // 12 equal steps over the 3 mm entrance
+    nodes = [for (q = _u_hex_nodes()) let(z = norm(q) < flow_r - 0.3 ? _u_post_z(q, u_gyr_h) : undef)
+        if (!is_undef(z)) [q.x, q.y, z]];
+    translate([0, 0, u_hex_z0 + arch_n * arch_dz])
+        linear_extrude(height = u_hex_h - arch_n * arch_dz, convexity = 12) _u_hex_walls();
+    // 45-deg arches built from stacked steps
+    for (k = [0 : arch_n - 1])
+        translate([0, 0, u_hex_z0 + arch_dz * k])
+            linear_extrude(height = arch_dz, convexity = 12)
+            intersection() {
+                _u_hex_walls((k - arch_n) * 0.002);
+                union() {
+                    for (q = nodes) translate([q.x, q.y]) circle(r = u_post_r + arch_dz * k, $fn = 8);
+                    difference() {
+                        circle(r = flow_r + 1, $fn = 96);
+                        circle(r = flow_r - 0.15 - arch_dz * k, $fn = 96);
+                    }
+                }
+            }
+    vnf_polyhedron(vnf_join([for (q = nodes) if (q.z < u_gyr_h)
+        move([q.x, q.y, u_gyr_z0 + q.z],
+            linear_sweep(circle(r = u_post_r - 0.03, $fn = 8), height = u_gyr_h - q.z + 0.12, anchor = BOTTOM))]));
+}
+
+module unified_jet(inlet_only = false) {
     e_steps = $preview ? 24 : 48;
     n_steps = $preview ? 48 : 96;
     bevel_h = wall - lip;
@@ -533,6 +629,7 @@ module unified_jet() {
     foot_r = 23.5; // 47.0 mm wide bed-anchor flange prevents tall-print wobble without a brim
     foot_top_z = 1.8 + (foot_r - socket_r); // 6.3 mm (45-deg taper into 38 mm fluted hose socket)
     st_z0 = u_cone_z1 + 0.05;               // 45-deg spoke leading edges start on the 18 mm throat wall just above the seat cone
+    hub_start = st_z0 + 9.62; // let the diagonal spokes meet before closing the hub
     mouth_r0 = hose_major / 2 + 0.25;       // 45-deg lead-in bevel matching hose_cut()
     mouth_z1 = mouth_r0 - u_th_core_r;      // 1.65 mm
 
@@ -574,20 +671,25 @@ module unified_jet() {
                         for (a = [0, 90]) rotate([0, 0, a])
                             translate([0, 0, st_z0 + (u_gyr_z0 + 0.50 - st_z0) / 2])
                                 cube([2 * u_outer_r, 0.96, u_gyr_z0 + 0.50 - st_z0], center = true);
+                        // The diagonal spokes must still reach the outer vane when its
+                        // four diagonal arch tips begin. Hold full reach through the
+                        // first few layers of the tips, then taper back to the axis.
+                        reach = inlet_r - 0.75;
+                        hold_z = max(st_z0 + 8.9, u_exp_z0 + 4.5);
                         for (a = [45, 135]) rotate([0, 0, a])
-                            intersection() {
-                                translate([0, 0, st_z0 + 9.0])
-                                    cube([26, 0.84, 18.0], center = true);
-                                cylinder(r1 = 19.5, r2 = 0, h = st_z0 + 19.5, $fn = 64);
-                            }
+                            rotate([90, 0, 0]) linear_extrude(height = 0.84, center = true)
+                                polygon([[-inlet_r - 0.4, st_z0], [inlet_r + 0.4, st_z0],
+                                         [inlet_r + 0.4, st_z0 + 1.4], [reach, st_z0 + 2.55], [reach, hold_z],
+                                         [0, hold_z + reach], [-reach, hold_z], [-reach, st_z0 + 2.55],
+                                         [-inlet_r - 0.4, st_z0 + 1.4]]);
                     }
                 }
 
                 rotate_extrude(convexity = 4, $fn = $preview ? 72 : 128) polygon(concat(
-                    [[0, st_z0 + 9.2], [0, u_gyr_z0 + 0.50]],
+                    [[0, hub_start], [0, u_gyr_z0 + 0.50], [hub_r1, u_gyr_z0 + 0.50]],
                     [for (i = [e_steps:-1:0]) let(t = i / e_steps, z = u_exp_z0 + expand_h * t)
-                        if (z >= st_z0 + 9.2) [hub_r0 + (hub_r1 - hub_r0) * guide_f(t), z]],
-                    [[hub_r0, st_z0 + 9.2]]
+                        if (z >= hub_start) [hub_r0 + (hub_r1 - hub_r0) * guide_f(t), z]],
+                    [[hub_r0, hub_start]]
                 ));
 
                 for (j = [0:1]) {
@@ -618,32 +720,7 @@ module unified_jet() {
                     }
                 }
 
-                // 3. Gridless Shared-Wall Hexagonal Honeycomb ("Printed Straws")
-                // Every wall junction stands on a slim post rising from the gyroid sheet below it, and the
-                // walls arch between posts at 45 deg, so no wall starts in mid-air over a gyroid pore.
-                arch_n = 12;
-                arch_dz = 0.25; // binary-exact step, so stacked faces meet exactly and leave no sliver triangles
-                nodes = [for (q = _u_hex_nodes()) let(z = norm(q) < flow_r - 0.3 ? _u_post_z(q, u_gyr_h) : undef)
-                    if (!is_undef(z)) [q.x, q.y, z]];
-                translate([0, 0, u_hex_z0 + arch_n * arch_dz])
-                    linear_extrude(height = u_hex_h - arch_n * arch_dz, convexity = 12) _u_hex_walls();
-                // 45-deg arches built from stacked steps
-                for (k = [0 : arch_n - 1])
-                    translate([0, 0, u_hex_z0 + arch_dz * k])
-                        linear_extrude(height = arch_dz, convexity = 12)
-                        intersection() {
-                            _u_hex_walls();
-                            union() {
-                                for (q = nodes) translate([q.x, q.y]) circle(r = u_post_r + arch_dz * k, $fn = 8);
-                                difference() {
-                                    circle(r = flow_r + 1, $fn = 96);
-                                    circle(r = flow_r - 0.15 - arch_dz * k, $fn = 96);
-                                }
-                            }
-                        }
-                vnf_polyhedron(vnf_join([for (q = nodes) if (q.z < u_gyr_h)
-                    move([q.x, q.y, u_gyr_z0 + q.z],
-                        linear_sweep(circle(r = u_post_r - 0.03, $fn = 8), height = u_gyr_h - q.z + 0.12, anchor = BOTTOM))]));
+                if (!inlet_only) _u_honeycomb();
             }
 
             // Female US 3/4-11.5 NH hose thread matching fit_test.stl & base.stl
@@ -669,32 +746,41 @@ module unified_jet() {
                 }
         }
 
-        // 4. Graded Coarse-to-Dense Sheet-Gyroid Core (single top-level CGAL union, 0 pinch vertices)
-        vox_u = $preview ? 1.35 : (unified_fdm_nozzle <= 0.33 ? 0.70 : 0.85);
-        translate([0, 0, u_gyr_z0])
-            isosurface(
+        // 4. Use the same sampled mesh to find low points and to build the part.
+        if (!inlet_only) translate([0, 0, u_gyr_z0]) {
+            vox_u = $preview ? 1.35 : (unified_fdm_nozzle <= 0.33 ? 0.70 : 0.85);
+            sheet = isosurface(
                 function(x, y, z) _unified_gyroid_field(x, y, z, u_gyr_h),
-                [-INF, 0],
-                bounding_box = [[-26.5, -26.5, -1.5], [26.5, 26.5, u_gyr_h + 1.5]],
-                voxel_size = vox_u, exact_bounds = false, convexity = 12);
+                [-INF, 0], bounding_box = [[-26.5, -26.5, -1.5], [26.5, 26.5, u_gyr_h + 1.5]],
+                voxel_size = vox_u, exact_bounds = false);
+            vnf_polyhedron(sheet, convexity = 12);
+            _u_sheet_roots(sheet);
+        }
     }
 }
 
-// Quick-print plug cut from unified_jet(): vane tips -> full gyroid -> first 5 mm of honeycomb, in a
-// thin round sleeve. Checks the two hardest no-support transitions before committing to the full print.
+// Cut from the actual one-piece mesh, not a second approximation. After editing
+// parameters, export unified first and point test_mesh at that binary STL.
+// Export this sample with --backend=Manifold. The sleeve finishes 0.25 mm above
+// the cut so the two top faces do not coincide.
+test_mesh = "prints/unified.stl";
 module overhang_test() {
-    z0 = u_gyr_z0 - 2;
+    // At default dimensions 43.2 mm is a whole number of 0.16 and 0.20 mm
+    // layers. Preserve the slice phase through both transitions. Include two rings.
+    z0 = u_gyr_z0 - 1.8;
     h = u_gyr_h + 7;
-    c = [15, 7];
+    c = [9, 6];
     r_plug = 11.4;
     translate([-c.x, -c.y, -z0]) {
         intersection() {
-            unified_jet();
+            import(test_mesh, convexity = 12);
             translate([c.x, c.y, z0]) cylinder(r = r_plug - 0.5, h = h, $fn = 90);
         }
         translate([c.x, c.y, z0]) difference() {
-            cylinder(r = r_plug, h = h, $fn = 96);
-            translate([0, 0, -1]) cylinder(r = r_plug - 1.2, h = h + 2, $fn = 96);
+            cylinder(r = r_plug, h = h + 0.25, $fn = 96);
+            // Stagger the sleeve facets to avoid collinear cuts across adjacent arch steps.
+            translate([0, 0, -1]) rotate([0, 0, 0.9])
+                cylinder(r = r_plug - 1.2, h = h + 2, $fn = 97);
         }
     }
 }
@@ -706,6 +792,10 @@ else if (PART == "gyroid")          gyroid_puck();
 else if (PART == "sleeve")          straw_sleeve();
 else if (PART == "nozzle")          nozzle_cone();
 else if (PART == "unified")         unified_jet();
+else if (PART == "inlet_test") intersection() {
+    unified_jet(inlet_only = true); // Full-width threads, washer cone and vane starts in production orientation.
+    translate([-40, -40, -1]) cube([80, 80, u_exp_z0 + 11]);
+}
 else if (PART == "overhang_test")   overhang_test();
 else if (PART == "unified_section") difference() {
     unified_jet();

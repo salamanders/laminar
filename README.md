@@ -10,51 +10,67 @@ A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end**
 
 [See the full flow simulations](simulation/README.md) ([1-piece print-in-place study](simulation/unified_study.png) · [compactness study](simulation/compact_study.png) · [upgrade flow snapshots](simulation/improved_flow.png) · [4-panel campaign](simulation/studies.png)) for the 3D bent-hose, printed hex-honeycomb & graded-gyroid, discrete straw-grid wake, exit-lip wetting, and size-reduction results.
 
-## New: 1-piece print-in-place option (`prints/unified.stl`)
+## One-piece jet: print upright, hose end down
 
-Want to skip cutting straws, buying aquarium foam, and sourcing a `56 × 3 mm` O-ring? **[unified.stl](prints/unified.stl)** prints **upright in one single piece** on any standard **`0.4 mm` nozzle** (`152.4 × 53.6 mm`, `~101.9 cm³` filament, zero supports, zero assembly—just drop in an optional garden-hose washer and thread onto the hose):
+[**Unified jet**](prints/unified.stl) · **152.4 × 53.6 mm** · 0.4 mm printer nozzle · about **104.7 cm³** of filament at 0.16 mm layers. PrusaSlicer estimates **19 h 5 min** on an MK3S+ with 0.20 mm Quality, Generic PETG, five perimeters and 25% gyroid infill. Try the two [test pieces](#before-a-full-print) before committing to the whole jet.
 
-![1-piece print-in-place internal cutaway showing the 47 mm bed-anchor foot with female US 3/4-11.5 NH hose threads, 45-degree hose cone seat, open 18 mm inlet, fused 3-passage S-curve distributor, 20 mm graded Sheet-Gyroid, 35 mm shared-wall hex honeycomb tubes, and 42 mm quintic 36:1 nozzle](unified.png)
+![Cutaway of the threaded one-piece jet showing the hose washer seat, extended vane spokes, anchored green gyroid, flat-ended hex channels and outlet](unified.png)
 
-- **How it replaces the sponge and straws:** Water enters through an open `18 mm` throat (no built-in filter, so use clean water). The fused 3-passage curved distributor feeds a **`20 mm` coarse-to-dense graded Sheet-Gyroid (`8.5 → 4.8 mm`)** that scrambles `90°` bent-hose tilt down to `2.3%`, followed by **`35 mm` of shared-wall `3.0 mm` hexagonal tubes** (`74%` open area vs. `59%` for round straws). Because the hex walls fuse directly into the `53.6 mm` outer barrel, **no downstream retaining grid is needed**—cutting pre-nozzle wake ripple by `45%` (`35.3% → 19.5%`) even on a stock `0.4 mm` nozzle.
-- **Prints without supports:** nearly every honeycomb wall junction stands on a slim post rising from the gyroid below, and the walls arch between posts at `45°`. The first few millimetres of the gyroid still have some tiny overhangs that PrusaSlicer flags, so print **[overhang_test.stl](prints/overhang_test.stl)** first: a small plug with the same vane tips, gyroid, and honeycomb start (about `1.5 h` on a Prusa MK3S+). Look through it; you should see clear honeycomb holes and no loose strands.
-- **When to pick Modular vs. Unified:** Print **[unified.stl](prints/unified.stl)** for the simplest zero-hardware build (about `19.5 h` at `0.20 mm` layers on a Prusa MK3S+, per PrusaSlicer's own printer profile; faster printers take less). Pick the **5-part Modular Mini-Jet** below if you run dirty pond/well water and want to unscrew the housing in 3 seconds to rinse a real aquarium sponge.
+- **Use clean water and a flat hose washer.** The 18 mm inlet has no filter. Its spokes carry the curved vanes, which divide the flow into three passages. The 20 mm printed gyroid replaces the sponge. Small permanent ribs connect the first sheets to the vanes, hub, spokes or barrel. Don’t add slicer supports inside; you can't remove them.
+- **The printed straws share walls.** There are 163 openings, 3 mm across the full hexagons. The 35 mm section includes 3 mm of stepped arches, followed by 32 mm of full walls. The actual cross-section is **68.4% open** including the clipped outer cells. The channels end flat, leaving 10 mm for the streams to blend before the nozzle. No retaining grid or internal assembly is needed.
+- **For pond or well water**, the modular jet opens for cleaning. This one does not. Neither design is pressure-rated or proven by a physical water test here.
 
-*The study image below was made before the inlet strainer was removed. Its no-strainer run needed about `1.8 cm` less bucket height, with nearly the same flow evenness.*
+### Would curved straw ends help?
 
-![1-piece print-in-place fluid simulation and PrusaSlicer benchmark study across 0.4 mm, 0.3 mm, and 0.2 mm printer nozzles](simulation/unified_study.png)
+We tried longer centres, longer edges, thinner tips and different spacings in a [model of all 163 openings](simulation/straw_study.md). The strongest candidate kept the ends **flat**, shortened the straws by 2 mm and moved wider openings closer to the shell. At 6 L/min with even feed, the model predicts about **16% less variation in water speed** just before the nozzle. It cannot tell us how far the jet will stay clear. The [experimental samples](simulation/straw_exits.scad) stay separate from the production print.
+
+![Predicted water speeds across the bore comparing current, curved and wider short straw ends](simulation/straw_study.svg)
+
+The [earlier one-piece study](simulation/README.md) used simplified geometry, including versions with a strainer. Its opening percentages and print times are not measurements of this part.
 
 ![Size-reduction fluid simulation study comparing the 141 x 70 mm 20%-narrower Mini-Jet against larger builds](simulation/compact_study.png)
 
 ![Before and after fluid simulation showing the gyroid puck, upgraded sleeve grid with outer blocker ring, and 45-degree beveled nozzle tip](simulation/improved_flow.png)
 
-## Print the fit test first
+## Before a full print
+
+**One-piece jet:** keep both samples upright as supplied, with the same material, nozzle and layer settings you plan to use for the jet.
+
+1. [**Inlet test**](prints/inlet_test.stl) (about 2.3 h on the MK3S+): the bottom 31 mm, full width. Check the four diagonal joins for loose curls or drooping, and try the washer and hose by hand. Unlike the modular fit test, this prints threads down with the actual cone seat.
+2. [**Overhang test**](prints/overhang_test.stl) (about 1.4 h): a sleeved sample from 43.2–70.2 mm up. Check for open honeycomb holes, continuous gyroid sheets and no loose strands. It tests only part of the cross-section, not the whole print.
+
+PrusaSlicer still flags fragile walls and overhangs on the full jet. The small sample can also trigger a loose-extrusion warning. Dozens of very short gyroid paths only meet a neighbor later in the layer. [Digital contact checks](simulation/README.md#one-piece-print-checks) cannot prove that every strand sticks. If a sample sags or clogs, stop before the full print. Inspect the final jet's 8 mm lip for a continuous rim and a smooth seam before adding water.
+
+![The earlier diagonal vane starts floated above the previous layer; extended spokes reach the same four arcs in the revised print](simulation/inlet_support.png)
+
+**Modular jet:**
 
 Print [fit_test.stl](prints/fit_test.stl) and push in a flat rubber garden-hose washer (about 25 mm OD × 16 mm ID × 3 mm thick). With the water off, thread it onto your hose by hand. It should turn several times and compress the washer before the hose shoulder hits the plastic. Check for a contact mark on the washer. Don't wrench it on or rely on tape to seal parallel threads.
 
-If it binds, first confirm the thread standard and remove stray filament. Then increase `hose_clearance` in [laminar.scad](laminar.scad) by 0.1 mm at a time (or decrease if loose)—that's a **diametral** allowance. If the hose bottoms before reaching the washer, reduce `seat_depth` to match the measured reach and retest. Regenerate `fit_test.stl` and `base.stl` (or `unified.stl`) with the final values; never scale the STLs.
+For either design, if it binds, first confirm the thread standard and remove stray filament. Then increase `hose_clearance` in [laminar.scad](laminar.scad) by 0.1 mm at a time (or decrease if loose)—that's a **diametral** allowance. If the hose bottoms before reaching the washer, reduce `seat_depth` to match the measured reach and retest. Regenerate `fit_test.stl` and `base.stl` (or `inlet_test.stl` and `unified.stl`) with the final values; never scale the STLs.
 
-## Parts for one jet
+## Parts and optional tests
 
 ![Exploded assembly of the five printed parts (one optional gyroid puck) and four store-bought items in assembly order](exploded.png)
 
 | Print | Bed orientation (as supplied) | Size / Filament* | Function |
 | --- | --- | --- | --- |
-| [fit_test.stl](prints/fit_test.stl) | Base down, threads up | 38 × 15.6 mm / 8.9 cm³ | Print first to dial in hose thread fit |
-| [overhang_test.stl](prints/overhang_test.stl) | Flat face down | 22.8 × 27.0 mm / 4.9 cm³ | Print before `unified.stl` to check its no-support gyroid and honeycomb |
-| **[unified.stl](prints/unified.stl)** *(1-piece alternative)* | **Hose foot down (`z = 0`), 8 mm tip up** | **53.6 × 152.4 mm / 101.9 cm³** | **Complete 1-piece print-in-place jet (replaces all 5 parts below + sponge, straws & O-ring)** |
+| [fit_test.stl](prints/fit_test.stl) | Base down, threads up | 38 × 15.6 mm / 9.1 cm³ | Print first to dial in hose thread fit |
+| [inlet_test.stl](prints/inlet_test.stl) | Hose foot down | 47.0 × 31.0 mm / 20.15 cm³ | One-piece thread, washer seat and vane check |
+| [overhang_test.stl](prints/overhang_test.stl) | Flat face down | 22.8 × 27.25 mm / 4.7 cm³ | Print before `unified.stl` to check its no-support gyroid and honeycomb |
+| **[unified.stl](prints/unified.stl)** *(1-piece alternative)* | **Hose foot down (`z = 0`), 8 mm tip up** | **53.6 × 152.4 mm / 104.7 cm³** | **Complete 1-piece print-in-place jet (replaces all 5 parts below + sponge, straws & O-ring)** |
 | [base.stl](prints/base.stl) | Jar mouth down, socket up | 64.0 × 86.8 mm / 52.9 cm³ | Hose inlet, 24 mm S-curve hull, straw jar with male threads & O-ring groove |
 | [annular.stl](prints/annular.stl) | Wide ribbed face down, noses up | 51.0 × 30.8 mm / 6.1 cm³ | Matched 24 mm S-curve annular flow distributor |
 | [gyroid.stl](prints/gyroid.stl) | Flat face down *(optional)* | 51.0 × 7.5 mm / 5.0 cm³ | Optional 7.5 mm Sheet-Gyroid pre-mixer puck (pairs with ~8 mm foam in same base) |
 | [sleeve.stl](prints/sleeve.stl) | Grid down | 51.0 × 29.2 mm / 7.6 cm³ | 48 mm cartridge for **28 mm** straws (2.3 mm / 62.9%-open grid + 45° outer bevel) |
 | [nozzle.stl](prints/nozzle.stl) | Screw ring down, tip up | 67.0 × 76.3 mm / 31.5 cm³ | Fluted female screw cap, O-ring seal bore, uniform 2.8 mm-wall quintic nozzle to 8 mm lip |
 
-*\*PrusaSlicer estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports (`101.9 cm³` for 1-piece `unified.stl`, or `103.1 cm³` total for the five modular jet parts / `98.1 cm³` without the optional gyroid puck).*
+*\*PrusaSlicer estimates at 0.4 mm nozzle, 0.16 mm layers, 5 perimeters, 25% infill, zero supports (`104.7 cm³` for 1-piece `unified.stl`, or `103.1 cm³` total for the five modular jet parts / `98.1 cm³` without the optional gyroid puck).*
 
-For the **5-part modular build** (not needed for [unified.stl](prints/unified.stl), which uses only an optional garden-hose washer against its `45°` cone seat), also gather:
+For the **5-part modular build** (not needed for [unified.stl](prints/unified.stl), which uses a flat garden-hose washer against its `45°` cone seat), also gather:
 
 - One standard flat rubber garden-hose washer (~25 mm OD × 16 mm ID × 3 mm thick) and one soft **56 mm ID × 3 mm cross-section** metric O-ring (62 mm OD; sits in the 56.8 mm jar-neck groove inside the 61.6 mm smooth female cap bore for 20% nominal radial squeeze).
-- Either one **52 mm diameter × 16 mm** disk of clean, freely draining open-cell aquarium filter foam (~20–30 PPI, compresses to 15 mm), **or** one **52 mm × 8–9 mm** foam disk paired with [gyroid.stl](prints/gyroid.stl) right after the distributor (pre-mixes bent-hose surges sideways with zero extra bucket height). No soap, abrasive pads, or loose fibres.
+- Either one **52 mm diameter × 16 mm** disk of clean, freely draining open-cell aquarium filter foam (~20–30 PPI, compresses to 15 mm), **or** one **52 mm × 8–9 mm** foam disk paired with [gyroid.stl](prints/gyroid.stl) right after the distributor (helps spread uneven incoming flow). No soap, abrasive pads, or loose fibres.
 - Straight, single-bore plastic cocktail straws, preferably **3–4 mm OD**—roughly 105–115 cut 28 mm pieces at 4 mm OD, or 185–200 pieces at 3 mm OD, plus spares. Avoid paper, solid stirrers, and corrugated bends. Confirm no straw end slips through the printed 2.3 mm grid.
 
 ## Curved annular distributor
@@ -111,7 +127,7 @@ For the jet itself, normal horizontal `0.16 mm` layer rings sit inside the slow 
 
 ## Editing and verification
 
-Open [laminar.scad](laminar.scad) with BOSL2 installed. `PART="section"`, `"assembly"`, `"exploded"`, and `"unified_section"` are inspection views; choose any of `fit_test`, `overhang_test`, `unified`, `base`, `annular`, `gyroid`, `sleeve`, or `nozzle`, render (F6), and export STL. `unified_fdm_nozzle` (`0.4` default, tunable to `0.3` or `0.2`) scales the internal graded Sheet-Gyroid and hex-tube wall width on `unified.stl`; `shell_clearance` adjusts the female cap threads on `nozzle.stl`; `expand_h` adjusts the S-curve expansion length; `use_gyroid` toggles the 7.5 mm gyroid puck + 7.5 mm foam split in the modular assembly views; `cut_len` adjusts the modular base and sleeve; `foam_thick` adjusts the modular base; `grid_open` changes the sleeve; `exit_id` and `lip` change the nozzle tip.
+Open [laminar.scad](laminar.scad) with BOSL2 installed. `PART="section"`, `"assembly"`, `"exploded"`, and `"unified_section"` are inspection views; choose any of `fit_test`, `inlet_test`, `overhang_test`, `unified`, `base`, `annular`, `gyroid`, `sleeve`, or `nozzle`, render (F6), and export STL. `unified_fdm_nozzle` (`0.4` default, tunable to `0.3` or `0.2`) scales the internal graded Sheet-Gyroid and hex-tube wall width on `unified.stl`; `shell_clearance` adjusts the female cap threads on `nozzle.stl`; `expand_h` adjusts the S-curve expansion length; `use_gyroid` toggles the 7.5 mm gyroid puck + 7.5 mm foam split in the modular assembly views; `cut_len` adjusts the modular base and sleeve; `foam_thick` adjusts the modular base; `grid_open` changes the sleeve; `exit_id` and `lip` change the nozzle tip.
 
 ### Mesh check after any CAD edit
 
@@ -123,10 +139,15 @@ for f in prints/*.stl; do prusa-slicer --info "$f"; done
 
 Every part must report `manifold = yes`, `number_of_parts = 1`, and **no** repair fields (`degenerate_facets`, `facets_removed`, `edges_fixed`, `facets_reversed`, `backwards_edges`), plus zero open/non-manifold edges or vertices, zero zero-area triangles, and zero self-intersections.
 
-Export `unified.stl` and `overhang_test.stl` as **binary** STLs, because text STL rounding collapses some of their smallest triangles. Also read the OpenSCAD log: `The given mesh is not closed!` means the gyroid was silently left out, even though OpenSCAD still exits successfully.
+Export `unified.stl`, `inlet_test.stl`, `overhang_test.stl` and `annular.stl` as **binary** STLs, because text STL rounding collapses some of their smallest triangles. Also read the OpenSCAD log: `The given mesh is not closed!` can mean the gyroid was silently left out even if OpenSCAD exits successfully. Reject the export on any error or warning.
+
+Regenerate the one-piece jet **before** the overhang test. That test cuts the actual [unified mesh](prints/unified.stl) at 43.2 mm to preserve the layer alignment. For custom geometry use the same settings for both exports and set `test_mesh` to your matching STL. The inlet sample is generated directly from CAD.
 
 ```sh
 openscad --backend=CGAL --hardwarnings --export-format binstl -D 'PART="unified"' -o prints/unified.stl laminar.scad
+openscad --backend=CGAL --hardwarnings --export-format binstl -D 'PART="inlet_test"' -o prints/inlet_test.stl laminar.scad
+openscad --backend=Manifold --hardwarnings --export-format binstl -D 'PART="overhang_test"' -o prints/overhang_test.stl laminar.scad
+blender -b --factory-startup --python-exit-code 1 -P simulation/check_mesh.py -- prints/*.stl
 ```
 
-All eight supplied STLs rendered in OpenSCAD with BOSL2 (`--hardwarnings`, zero warnings), passed PrusaSlicer `--info` with `manifold = yes`, `number_of_parts = 1`, zero repairs, and zero supports, passed watertight/winding/Manifold3D topological checks with zero zero-area triangles, and passed 3D boolean zero-interference CAD fit checks across `base.stl`, `nozzle.stl`, `sleeve.stl`, `gyroid.stl`, and `annular.stl`. These are digital geometry checks, not physical fit, pressure, or jet-coherence tests.
+All nine supplied STLs passed PrusaSlicer’s solid and single-part checks without repairs. Slices were generated with supports disabled. See [print paths and assembly tolerances](simulation/README.md#one-piece-print-checks) for the scope and limitations, including the modular stop contact. These are digital checks, not physical fit, pressure or jet tests.
