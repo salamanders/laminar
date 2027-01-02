@@ -22,7 +22,9 @@ A serviceable, 3D-printable fountain jet for a **male US ¾″ garden hose end**
 
 ### Would curved straw ends help?
 
-We tried longer centres, longer edges, thinner tips and different spacings in a [model of all 163 openings](simulation/straw_study.md). The strongest candidate kept the ends **flat**, shortened the straws by 2 mm and moved wider openings closer to the shell. At 6 L/min with even feed, the model predicts about **16% less variation in water speed** just before the nozzle. It cannot tell us how far the jet will stay clear. The [experimental samples](simulation/straw_exits.scad) stay separate from the production print.
+**New experiment:** [Unified 199 cutaway and test prints](experiments/unified-199/README.md) · [Side-by-side flow predictions](simulation/jet_comparison.svg) · [How the channels were selected](simulation/duct3d.md). Smaller straight channels leave more space for the water to blend. This is a separate prototype, not a replacement for the shipped 163-channel design.
+
+We tried longer centres, longer edges, thinner tips and different spacings in a [model of all 163 openings](simulation/straw_study.md). The strongest of those eight layouts kept the ends **flat**, shortened the straws by 2 mm and moved wider openings closer to the shell. At 6 L/min with even feed, the model predicts about **16% less variation in water speed** just before the nozzle. It cannot tell us how far the jet will stay clear. The [experimental samples](simulation/straw_exits.scad) stay separate from the production print.
 
 ![Predicted water speeds across the bore comparing current, curved and wider short straw ends](simulation/straw_study.svg)
 

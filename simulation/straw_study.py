@@ -39,9 +39,10 @@ class Layout:
     trim: float = 23.48
     cutoff: float = 23.10
     tip_gain: float = 0.   # increase across flats over the last 2 mm
+    web: float = .52
 
     def centres(self):
-        p = self.width + .52
+        p = self.width + self.web
         return np.array([(x, y) for j in range(-9, 10) for i in range(-9, 10)
                          for x, y in [(p*(i + (j % 2)/2), p*j*SQ3/2)]
                          if math.hypot(x, y) <= self.cutoff])
@@ -134,10 +135,11 @@ def ducts(layout, gain=0.):
 
 
 class Bundle:
-    def __init__(self, layout):
+    def __init__(self, layout, expected_count=163):
         self.layout = layout
         self.xy = layout.centres()
-        assert len(self.xy) == 163
+        if not len(self.xy) or (expected_count is not None and len(self.xy) != expected_count):
+            raise ValueError(f"Unexpected channel count: {len(self.xy)}")
         self.base = ducts(layout)
         self.area = np.array([p.poly.area for p in self.base])
         self.dh = 4*self.area / np.array([p.poly.length for p in self.base])

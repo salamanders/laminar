@@ -1,5 +1,7 @@
 # Internal flow simulation
 
+**Separate experiment:** [Unified 199: individual-channel straightening and full-bore blending](duct3d.md) · [flow comparison](jet_comparison.svg) · [candidate STL and cutaway](../experiments/unified-199/README.md). The 163-channel production file is unchanged.
+
 **Current one-piece design:** [163-channel exit study](straw_study.md) · [Comparison graphic](straw_study.svg) · [Sliced-path checks](#one-piece-print-checks). Earlier studies below used simplified or superseded geometry.
 
 [High-res flow map (PNG)](flow.png) · [Vector graphic (SVG)](flow.svg) · [9 solved cases](results.csv) · [Solver](flow.py) · [Fine turbulent field](fine.npz) · [Parabolic stress test](parab.npz) · [No-foam field](nofoam.npz)
